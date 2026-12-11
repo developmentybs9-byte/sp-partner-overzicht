@@ -1022,7 +1022,7 @@ const EN = {
   'Wil je een andere partner of heb je interesse in meer diensten? Neem dan contact op met je accountmanager of met het supportteam.':'Looking for another partner or interested in more services? Contact your account manager or the support team.',
   'Versie-informatie':'Version info','Deze versie staat online sinds':'This version has been live since','15 oktober 2026':'15 October 2026',
   'Service Points · Partner overzicht':'Service Points · Partner overview','Versie':'Version',
-  'Geen partners gevonden voor deze zoekopdracht.':'No partners found.','De partners konden nu niet geladen worden. Probeer het later opnieuw.':'The partners could not be loaded right now. Please try again later.','Partners laden…':'Loading partners…','Naar boven':'To top'
+  'Geen partners gevonden voor deze zoekopdracht.':'No partners found.','De partners konden nu niet geladen worden. Probeer het later opnieuw.':'The partners could not be loaded right now. Please try again later.','Partners laden…':'Loading partners…','Naar boven':'To top','Binnenkort vind je hier al onze partners.':'Our partners will be listed here soon.'
 };
 function t(s){ return LANG === 'en' && EN[s] ? EN[s] : s; }
 
@@ -1192,7 +1192,7 @@ function init(){
   applyVersionName();
   render();
 }
-if(PARTNERS_URL){ document.getElementById('results').innerHTML = '<div class="empty-state">Partners laden…</div>'; loadPartners().finally(() => { init(); applyTexts(); if(__loadFailed && !Object.keys(DATA).length){ const em = document.getElementById('empty'); em.textContent = t('De partners konden nu niet geladen worden. Probeer het later opnieuw.'); em.style.display = 'block'; } }); } else { init(); }
+if(PARTNERS_URL){ document.getElementById('results').innerHTML = '<div class="empty-state">Partners laden…</div>'; loadPartners().finally(() => { init(); applyTexts(); if(__loadFailed && !Object.keys(DATA).length){ const em = document.getElementById('empty'); em.textContent = t('De partners konden nu niet geladen worden. Probeer het later opnieuw.'); em.style.display = 'block'; } else if(!Object.keys(DATA).length){ const em = document.getElementById('empty'); em.textContent = t('Binnenkort vind je hier al onze partners.'); em.style.display = 'block'; } }); } else { init(); }
 
 /* ---------- Slimme vraagfunctie (geen AI, client-side betekenismatch) ---------- */
 
