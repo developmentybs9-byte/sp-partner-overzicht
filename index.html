@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Points — Partner Overzicht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+/* ---------- Gedeelde basis: alleen variabelen verschillen per richting ---------- */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+button{font-family:inherit;color:inherit}
+img{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* Modals */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:90;background:rgba(6,16,20,.62);align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex;animation:fade .18s ease-out}
+.modal{position:relative;width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+.modal h2{margin:0 0 12px;padding-right:96px;font-family:var(--font-head);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.interest-text{margin:0;color:var(--muted);line-height:1.6}
+.interest-text strong{color:var(--text)}
+.modal-actions{display:flex;justify-content:flex-end;margin-top:22px}
+.modal-btn{padding:9px 16px;border-radius:var(--r-sm);border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;cursor:pointer}
+.modal-btn:hover{border-color:var(--text)}
+.ask-close-dot{position:absolute;top:24px;right:24px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+.ask-close-dot:hover{color:var(--text);border-color:var(--text)}
+.ask-close-dot .dot{display:none}
+.version-modal-body{color:var(--muted);line-height:1.6}
+.version-modal-body strong{color:var(--text)}
+.version-modal-body .v-name{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-family:var(--font-head);font-size:20px;font-weight:600;color:var(--text)}
+.v-info{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:11px;font-weight:700;text-decoration:none;color:var(--muted)}
+.v-info:hover{color:var(--accent-strong)}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+
+/* Submenu en compacte dropdown */
+.sub-menu,.compact-dropdown{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:0 18px 50px rgba(6,16,20,.22);padding:6px}
+.sub-menu{position:fixed;z-index:80;min-width:280px;max-width:calc(100vw - 24px);animation:pop .16s ease-out}
+.sub-menu-item,.compact-dropdown-item{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 12px;border:0;border-radius:var(--r-sm);background:none;font-size:13.5px;text-align:left;cursor:pointer;color:var(--text)}
+.sub-menu-item:hover,.compact-dropdown-item:hover{background:var(--hover)}
+.sub-menu-item.active,.compact-dropdown-item.active{background:var(--accent-soft);font-weight:600}
+.sub-menu-item .count,.compact-dropdown-item .count{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.compact-dropdown-wrap{position:relative}
+.compact-dropdown{display:none;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);min-width:260px;max-height:360px;overflow:auto;z-index:60}
+.compact-dropdown.open{display:block}
+
+/* Kaart-binnenwerk */
+.card-detail{max-height:0;overflow:hidden;transition:max-height .32s cubic-bezier(.2,.8,.2,1)}
+.card.open .card-detail{max-height:1200px}
+.detail-inner{padding-top:16px}
+.detail-row{margin-bottom:14px}
+.detail-row:last-child{margin-bottom:0}
+.detail-label{margin-bottom:5px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-strong)}
+.detail-text{font-size:13.5px;line-height:1.6;color:var(--text-2)}
+.usp-list{list-style:none;margin:0;padding:0}
+.usp-list li{position:relative;padding-left:20px;margin-bottom:7px;font-size:13.5px;line-height:1.55;color:var(--text-2)}
+.usp-list li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:2px;background:var(--accent)}
+.inline-info-link,.inline-info-link-full{color:var(--accent-strong);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.inline-info-link{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid currentColor;font-size:10px;text-decoration:none;vertical-align:middle;margin:0 2px}
+.inline-info-link-full .i-dot{display:none}
+.card-teaser{display:none}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+#ask-answer-wrap{display:none!important}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== Service Points Partner Overzicht — donker ===== */
+:root{
+  --bg:#0b171c; --surface:#11242a; --surface-2:#163038; --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16); --hover:rgba(255,255,255,.05);
+  --text:#f2f5f4; --text-2:#c9d1d0; --muted:#8b9a9b;
+  --accent:#39f6a3; --accent-strong:#39f6a3; --accent-soft:rgba(57,246,163,.12); --gold:#e8b04b;
+  --font-head:'Bricolage Grotesque',system-ui,sans-serif; --font-body:'DM Sans',system-ui,sans-serif;
+  --r-sm:8px; --r-md:12px; --r-lg:18px;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+
+/* ---------- Topbar ---------- */
+.topbar{position:relative;z-index:5;border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.02em}
+.brand img{height:24px;width:auto}
+.top-actions{display:flex;align-items:center;gap:8px}
+.ghost-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:transparent;font-size:13px;font-weight:600;color:var(--text-2);cursor:pointer;text-decoration:none;transition:border-color .15s,color .15s}
+.ghost-btn:hover{border-color:rgba(255,255,255,.35);color:var(--text)}
+.ghost-btn svg{width:15px;height:15px}
+
+/* ---------- Hero (opvaller: draaiende ringen) ---------- */
+.hero{position:relative;overflow:hidden;padding:64px 0 52px;background:radial-gradient(90% 120% at 100% 0%,#113d3d 0%,#0e2227 45%,var(--bg) 100%)}
+.rings{position:absolute;right:-180px;top:-220px;width:760px;height:760px;pointer-events:none}
+.rings .orbit{transform-origin:380px 380px;animation:spin 48s linear infinite}
+.rings .orbit.slow{animation-duration:80s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.2fr .9fr;gap:56px;align-items:center}
+.hero h1{margin:0;font-family:var(--font-head);font-size:clamp(44px,6vw,80px);font-weight:600;line-height:.98;letter-spacing:-.035em}
+.hero h1 .accent,.hook .accent{background:linear-gradient(100deg,#39f6a3 0%,#9afac8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+.hook{margin:18px 0 0;font-family:var(--font-head);font-size:clamp(20px,2.2vw,26px);font-weight:600;letter-spacing:-.015em}
+.lead{margin:10px 0 0;font-size:16px;color:var(--text-2)}
+.stats{display:flex;gap:40px;margin:30px 0 0;padding:0}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats dt{font-size:13px;color:var(--muted)}
+.stats dd{margin:0;font-family:var(--font-head);font-size:34px;font-weight:600;letter-spacing:-.02em}
+.how{background:rgba(17,36,42,.92);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px}
+.how h2{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
+.how ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.how li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line);font-size:14.5px;font-weight:500;line-height:1.4}
+.how li:first-child{border-top:0}
+.how li:last-child{padding-bottom:0}
+.how li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#0b171c;font-size:12.5px;font-weight:700;line-height:1}
+.how li em{font-style:normal;color:var(--accent)}
+.usps{display:grid;grid-template-columns:repeat(3,1fr);margin:48px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.usps li{padding:20px 24px 0 0}
+.usps li+li{padding-left:24px;border-left:1px solid var(--line)}
+.usps b{display:block;font-size:15px;font-weight:600}
+.usps span{font-size:14px;color:var(--muted)}
+
+/* ---------- Layout: categorieën links, partners rechts ---------- */
+.layout{display:grid;grid-template-columns:240px 1fr;gap:44px;align-items:start;padding-top:40px;padding-bottom:96px}
+.layout > *{min-width:0}
+.side{position:sticky;top:20px}
+.side-label{margin:0 0 10px 12px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.filter-bar{position:static;padding:0}
+.filter-scroll,.filter-bar.is-compact .filter-scroll{display:flex;flex-direction:column;gap:2px}
+.filter-compact,.filter-bar.is-compact .filter-compact{display:none}
+.filter-scroll .chip{position:relative;display:flex;align-items:center;gap:6px;width:100%;padding:9px 12px;border:0;border-radius:var(--r-sm);background:transparent;font-size:14px;font-weight:500;color:var(--text-2);text-align:left;cursor:pointer;transition:background .15s,color .15s}
+.filter-scroll .chip:hover{background:var(--hover);color:var(--text)}
+.filter-scroll .chip .count{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.filter-scroll .chip .caret{font-size:10px;color:var(--muted)}
+.filter-scroll .chip.active{background:var(--accent-soft);color:var(--text);font-weight:600}
+.filter-scroll .chip.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--accent)}
+.filter-scroll .chip.active .count{color:var(--accent)}
+.filter-scroll .chip.referral-chip{margin-top:10px}
+.filter-scroll .chip.referral-chip::after{content:"";position:absolute;left:12px;right:12px;top:-6px;border-top:1px solid var(--line)}
+.filter-scroll .chip.referral-chip.active{background:rgba(232,176,75,.12)}
+.filter-scroll .chip.referral-chip.active::before{background:var(--gold)}
+.filter-scroll .chip.referral-chip.active .count{color:var(--gold)}
+
+/* ---------- Categorie-koppen ---------- */
+.cat-block{margin-bottom:52px}
+.cat-title{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;font-family:var(--font-head);font-size:28px;font-weight:600;letter-spacing:-.02em}
+.cat-title .dot{display:none}
+.cat-title .n{font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--muted)}
+.sub-title{margin:26px 0 4px;font-size:15px;font-weight:600}
+.sub-title:first-of-type{margin-top:0}
+.sub-title span{margin-left:6px;color:var(--muted);font-weight:500}
+.sub-descr{margin:0 0 14px;font-size:13.5px;color:var(--muted);max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between}
+
+/* ---------- Tablet / telefoon ---------- */
+@media (max-width:960px){
+  .wrap{padding:0 18px}
+  .topbar .wrap{padding-top:12px;padding-bottom:12px}
+  .hero{padding:36px 0 32px}
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .rings{width:520px;height:520px;right:-240px;top:-200px;opacity:.6}
+  .usps{grid-template-columns:1fr;margin-top:28px}
+  .usps li,.usps li+li{padding:14px 0;border-left:0;border-top:1px solid var(--line)}
+  .usps li:first-child{border-top:0}
+  .stats{gap:28px}
+  .layout{grid-template-columns:1fr;gap:0;padding-top:0}
+  .side{position:sticky;top:0;z-index:20;margin:0 -18px;padding:10px 18px;background:rgba(11,23,28,.97);border-bottom:1px solid var(--line)}
+  .side-label{display:none}
+  .filter-scroll,.filter-bar.is-compact .filter-scroll{display:none}
+  .filter-compact,.filter-bar.is-compact .filter-compact{display:flex;gap:8px;align-items:stretch}
+  .compact-dropdown-wrap{position:static;flex:1}
+  #compact-current-chip{display:none!important}
+  .filter-compact .chip{display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--surface);font-size:14px;font-weight:600;color:var(--text);cursor:pointer;white-space:nowrap}
+  #compact-all-btn{width:100%;justify-content:space-between;overflow:hidden}
+  #compact-all-btn .lbl{font-weight:500;color:var(--muted)}
+  #compact-all-btn .val{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}
+  #compact-referral-chip.active{border-color:var(--gold);color:var(--gold)}
+  #compact-referral-chip .count{color:var(--muted);font-weight:500}
+  .compact-dropdown{left:18px;right:18px;top:calc(100% + 6px);transform:none;min-width:0;max-height:65vh}
+  .compact-dropdown-item{padding:12px 12px;font-size:15px}
+  .results-col{padding-top:24px}
+  .grid{grid-template-columns:1fr}
+  .cat-title{font-size:23px}
+  .back-btn span.long{display:none}
+}
+@media (min-width:961px){.back-btn span.short{display:none}}
+
+@media (max-width:960px){
+  .topbar .wrap{flex-wrap:wrap;gap:10px}
+  .top-actions{display:contents}
+  #home-btn{margin-left:auto}
+  #interest-btn{width:100%;justify-content:center;white-space:nowrap;border-radius:var(--r-md)}
+  .compact-dropdown-wrap{order:-1}
+}
+@media (max-width:960px){.compact-dropdown-wrap{min-width:0}#compact-referral-chip{flex:none}#compact-all-btn{min-width:0}}
+
+/* ---------- Kaart: rustig en overal even hoog ---------- */
+html{scrollbar-gutter:stable}
+.grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:stretch}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;cursor:pointer;transition:border-color .2s}
+.card:hover{border-color:rgba(57,246,163,.4)}
+.card.is-soon{cursor:default}
+.card.is-soon:hover{border-color:var(--line)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.card-name{margin:0;font-family:var(--font-head);font-size:19px;font-weight:600;letter-spacing:-.015em;line-height:1.2}
+.card-service{margin-top:3px;font-size:13px;color:var(--muted)}
+.badge-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:.02em;background:var(--accent-soft);color:var(--accent)}
+.badge.referral,.badge.soon{background:rgba(232,176,75,.14);color:var(--gold)}
+.card-when{margin:0 0 14px;font-size:14px;line-height:1.55;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.deal-box{display:flex;flex-direction:column;gap:2px;margin-bottom:14px;padding:10px 12px;border-left:3px solid var(--accent);border-radius:0 var(--r-sm) var(--r-sm) 0;background:var(--accent-soft)}
+.deal-label{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.deal-text{font-size:13.5px;font-weight:500;line-height:1.45}
+.card .deal-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.soon-note{margin-bottom:14px;font-size:13.5px;color:var(--muted)}
+.soon-note b{display:block;color:var(--text);font-weight:600}
+.link-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.link-btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px;border-radius:var(--r-sm);border:1px solid var(--line-2);font-size:13px;font-weight:600;text-decoration:none;color:var(--text);white-space:nowrap;transition:border-color .15s,background .15s}
+.link-btn:hover{border-color:rgba(255,255,255,.4);background:var(--hover)}
+.link-btn.primary{border-color:rgba(57,246,163,.4)}
+.card-actions{display:flex;gap:8px;margin-top:auto}
+.cta-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:var(--r-md);border:0;background:var(--accent);color:#0b171c;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;transition:filter .15s}
+.cta-btn:hover{filter:brightness(1.08)}
+.cta-btn:active{transform:translateY(1px)}
+.more-btn{display:inline-flex;align-items:center;gap:4px;padding:11px 14px;border-radius:var(--r-md);border:1px solid var(--line-2);background:transparent;color:var(--text);font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.more-btn:hover{border-color:rgba(255,255,255,.4);background:var(--hover)}
+.more-btn svg{width:15px;height:15px}
+
+/* ---------- Detailpaneel ---------- */
+.drawer-overlay{position:fixed;inset:0;z-index:70;background:rgba(5,12,15,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:71;width:min(520px,100vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.35);transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+html.drawer-open{overflow:hidden}
+html.drawer-open .drawer-overlay{opacity:1;pointer-events:auto}
+html.drawer-open .drawer{transform:none}
+.drawer-close{position:absolute;top:16px;right:16px;z-index:1;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer}
+.drawer-close:hover{border-color:rgba(255,255,255,.4)}
+.drawer-close svg{width:18px;height:18px}
+.drawer-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:28px 28px 40px}
+.dr-cat{margin:0 48px 10px 0;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dr-name{margin:0;padding-right:48px;font-family:var(--font-head);font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.dr-service{margin-top:4px;font-size:14px;color:var(--muted)}
+.dr-badges{justify-content:flex-start;margin:14px 0 22px}
+.dr-badges:empty{margin:0 0 18px}
+.drawer .deal-box{margin-bottom:18px}
+.dr-actions{margin-bottom:26px}
+.dr-actions .cta-btn{width:100%;margin-bottom:10px;padding:13px 16px;font-size:15px}
+.dr-actions .link-row{margin:0}
+.drawer .detail-row{margin-bottom:20px}
+.drawer .detail-text,.drawer .usp-list li{font-size:14.5px}
+.drawer .card-help{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+@media (max-width:960px){
+  .grid{grid-template-columns:1fr}
+  .drawer{top:auto;left:0;width:100%;height:88vh;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(102%)}
+  .drawer-body{padding:24px 20px 40px}
+  .dr-name{font-size:26px}
+}
+
+/* Zijbalk: subcategorieën ingesprongen onder E-commerce Tools */
+.filter-scroll .chip .lbl{flex:1;min-width:0}
+.filter-scroll .chip .count{margin-left:8px}
+.filter-scroll .chip .caret{transition:transform .2s;transform:rotate(-90deg)}
+.filter-scroll .chip[aria-expanded="true"] .caret{transform:none}
+.filter-scroll .chip.parent-of-active{background:transparent;font-weight:600}
+.filter-scroll .chip.parent-of-active::before{display:none}
+.filter-scroll .chip.sub-chip{padding:7px 12px 7px 26px;font-size:13.5px}
+.filter-scroll .chip.sub-chip::after{content:"";position:absolute;left:14px;top:0;bottom:0;border-left:1px solid var(--line-2)}
+.filter-scroll .chip.sub-chip.active::before{left:13px}
+
+/* Knoppen: kleine, gelijke pills i.p.v. grote ongelijke blokken */
+.link-row{gap:6px;margin-bottom:16px}
+.link-btn{flex:0 0 auto;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text-2)}
+.link-btn:hover{color:var(--text)}
+.link-btn.primary{color:var(--accent);border-color:rgba(57,246,163,.35)}
+.card-actions .cta-btn,.card-actions .more-btn{height:44px;padding-top:0;padding-bottom:0;font-size:14px}
+.card-actions .more-btn{flex:0 0 auto}
+.filter-scroll .chip.referral-chip .count{margin-left:auto}
+@media (max-width:960px){#compact-all-btn .lbl{display:none}#compact-all-btn{font-size:14px}}
+
+/* ---------- Aanmeldformulier ---------- */
+.reg-overlay{z-index:95}
+.reg-modal{max-width:480px}
+.reg-sub{margin:0 0 18px;color:var(--text-2);font-size:14px}
+.reg-sub b{color:var(--accent)}
+.reg-form label{display:block;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--text-2)}
+.reg-form .opt{font-weight:400;color:var(--muted)}
+.reg-form input,.reg-form select,.reg-form textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:inherit;font-size:15px;font-weight:400}
+.reg-form input:focus,.reg-form select:focus,.reg-form textarea:focus{outline:none;border-color:var(--accent)}
+.reg-form input:user-invalid{border-color:#e0705a}
+.reg-form textarea{resize:vertical}
+.reg-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.reg-error{min-height:18px;margin:0 0 8px;font-size:13px;color:#f08a73}
+.reg-form .cta-btn{width:100%;height:46px}
+.reg-form .cta-btn:disabled{opacity:.6;cursor:default}
+.reg-thanks{display:none}
+.reg-overlay.done .reg-form{display:none}
+.reg-overlay.done .reg-thanks{display:block}
+.reg-thanks p{color:var(--text-2);margin:0 0 18px}
+
+/* Meescrollen: categorie die in beeld is */
+.filter-scroll .chip{transition:background .15s,color .15s}
+.filter-scroll .chip.in-view{color:var(--text);font-weight:600}
+.filter-scroll .chip.in-view::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--accent);opacity:.9}
+.filter-scroll .chip.in-view .count{color:var(--accent)}
+.filter-scroll .chip.active:first-child{background:transparent}
+.filter-scroll .chip.active:first-child::before{display:none}
+.filter-scroll .chip.active:first-child{color:var(--text);font-weight:600}
+.filter-scroll .chip.in-view{background:var(--accent-soft)}
+.reg-preview{margin:0 0 14px;padding:8px 12px;border-radius:var(--r-sm);background:rgba(232,176,75,.14);border:1px solid rgba(232,176,75,.35);color:var(--gold);font-size:12.5px;font-weight:600}
+.reg-preview[hidden]{display:none}
+
+/* Referralpartners onderaan, apart van de categorieën (wens Cas) */
+.filter-scroll .chip.referral-chip{margin-top:14px}
+.filter-scroll .chip.referral-chip::after{content:"";position:absolute;left:12px;right:12px;top:-8px;border-top:1px solid var(--line)}
+.filter-scroll .chip.referral-chip::before{content:"";position:static;flex:none;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:2px}
+.filter-scroll .chip.referral-chip.active::before{position:static;width:7px;height:7px}
+.filter-scroll .chip.referral-chip.active{box-shadow:inset 3px 0 0 var(--gold)}
+.filter-scroll .chip.in-view{background:var(--accent-soft)}
+.reg-form .hint{display:block;margin-top:5px;font-size:12px;font-weight:400;color:var(--muted)}
+.lang-btn{min-width:44px;justify-content:center;font-weight:700;letter-spacing:.04em}
+@media (max-width:960px){.lang-btn{order:2}}
+@media (max-width:960px){
+  .topbar .brand{order:0}
+  .lang-btn{order:1;margin-left:auto;padding:7px 10px;min-width:0}
+  #home-btn{order:2;margin-left:0}
+  #interest-btn{order:3}
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar"><div class="wrap"><div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAACFCAIAAAASFNsFAAALPklEQVR4nO2de1QTVx6Ab0h4hJgQhofIS3kooiIiiNpizyq2elq1ag9aV1e69bS7Z88u5Vj72nXrqmzb3VPrVj3WPq2suj21exTQarEqItsVFThGBeVdiRBeISRAEiC5+wcQhockmdw7N7D3kz8yk/viY7wzc3/3zgikQeGAQgIX0g34/4WqJwZVTwyqnhhUPTGoemJQ9cSg6olB1RODqicGVU8Mqp4YVD0xqHpiUPXEoOqJQdUTg6onBlVPDKqeGFQ9Mah6YlD1xKDqiSEi3YDH4spIhGI3yfQAkcwDAgAAgAAAAOFAAtj/b3DnkASsdMM/sEoxa43G6qaeBg36X8AazqXejZnkmxQVlLLQJ2mGGQAIoBlCCCAEwAwgBBBC2LcfAmgGEELQ/8GSZiA9gP0/EAIABf2bgL2z70fQt7/jelVDxhk+/wYCZ5j4x8SH+z4ZNXVLkru/bMA15Fl932bD38+2nSrk57cmfNQzCeHz9r4oiw6y6CNLwBur3EJ8Gj/6noe6iKn3SYiIy3hRFh0ELT22c8BsXKzJKjJWNeKuiECHIxS7JX3xO/+kmaN3GkQ7nL79vS26yhf2Q0MPVg98X1x6RQWtys+YnBTNc712IfKResaF4a6FV/UzUpc+e3GX2N+Lz0q5IY4OxF0FT329QOiyLDN98pJop+rWx8AzdhruKvg46gVCl+TM9ClLZvFQFyokiRG4q+BDfcKfN44v7wCA9lwF7iqwq49NXxP98nLctSBHf+ch7irwqo9+KTnu9bVYq8CEobwBdxUY1U8K9lm0dwu+8vFhqFDp7ylx14JR/fKvXsNXOFaUb54AJjPuWnCpj1i7iIkOwVQ4VlQfnuVn/BLLdb0HI1168LfmcXIJb6G3RVf31jd6BfYTbB9Y1C/evRlHsfgwVKg6b9U0HbqIe9yGDXr1IrFb5NrFqO5a1QXlbTertHfqOiuGDyWOrGL0KsdoCAQAgJ4mLQ89+0jQq4/a+JTjhZTu+q7pUqnhkdrxopwW9Orj0lY7kt3YrP1p3Uf6CS29D8TqAxKme/rLOUebao7mlWachiT++/MPYvURqxdyzlvwwv62oupRvxIIXdwChg81I+nre9s6+Ty1skGsPmbbM9yuKe+8++1I776/iGaeipIvjJBEB/IQpWq/oDDWNOvL6g2lSpOmyyERNoBSvTTYl1tGQ1N77YkC9h5XRjL3461M0gxLgJAHvFbMZf1JQPNnl9vPl/SoNJiqQ6k+IGE6t4w//eoQu3+Xx4ct+u4182hdCp/4vZLs90qyoULVejxfd60Meb+EUr1/HJfwQl3WTe2DesumUOw2/5OX0TXKUTwiA4J2bYAQqPbnaLJuIrwDQDmGw8wI4pBLdfkOezPmg03ufjJELUJJQPrqyFNvuIdNRlUgSvXBS+ZwyKVmnV3FwUzgmnh0LUKMyEcadvQPgTtTBB6ujpdGfqaxnjVM6B2PfQqG48iSYyOOv+744U9YfXuZkn2C9Z43jVxb7EDESMO+TBPPDnWkEGTqBUIuRTX/t4K96bOI4zUSEUIP/EaSOINzdmTqud39u/tMYm/q8EdE0RL8XqrPlqXc8hLucPwWDzlq2opqSLWEM76pyyULuBz7hNV7+HsJxW6WzXb8wWgcBP81VejlaW8ulOqV1+5yyOU1K9jyWVuqNDZr0bWIP6YdSQMu9slEqV7fquOQSz57MHpu0ncr3jyJrkX8IWKkwRmpdmVBqV51q8J6ohFE/X4l++qoOa+0PrsIXaP4QzI/0q5OH6X6+utlHHJ5+HtN27yEvUex/Xjt0auIGsUrAenrbe92UKrX/tzMLWPsng3iYMayCU3m+3tOF//603HX74sYqfy5RBsTI17Qk5Kb4T0rhBXBsHVRTmNB2fXUwyNvDjyCvCXTJ0tjQsQR/rA/EtK/PrYvJjMQ+RgYaYcQWEIlYCAqAgSDw89DYyYACLxWzAVgZAgFACh4zP7+r0bs7C+wfO0uaLQ+woxYfXz62vgd6zioNwPYVFBWmPoJkcCsUO7pNtVXsiBcunS2R2SAg+obD2drcq5brRSxeg9GulVxiJt6CGBTwf2StGPd6g6ETbIPoYsseU7QnhRH1Pe06qq3vG+1KsS3VAa1TnntHufsfkkzfZOiELbHbkxmba6ifOX7jixtEDFSt6nWxzXR383e+fwC8jJ5xqTpqt91qvnzS5xL8FqxwGoa9FOglFfvdjVpUC0TnP2PLZB9OsVwmtXlPzBWNnYr1cOiry1Hrwi9PJmUxRya7f38E82fnR07DXr10GTO3/HlisztSEoLWDMf95JlyxWO8k+ntD8M6WeajuTKls0RMVIOLRf5y3ubNGMkwDJ8VndF0VpWh6NkrARnpIQeekkoHxwIg4aexoPnuZXmHuo/dgJcI5d5aZ9iKhkrksSIoL0bAGtgQ3tRYahUcSjKc76VQQVc6tvuK4v3ncZUOFYkiRHe64acJFtP5HMoxzPGSpwZ43j97YNn6x240CRIwI5V7G6H20JO97ApYyfAqB6azJe2HehqasdXBT4kiZGWzz14hpLwRql69d25mz/EWgUmxLMHAzjAZObW3Y8N9gCh5v6j8+ut31U7G7LkIdO5ukq4BI1F/vIxvuUjNtt8q/LC+g94qAghIp8h1/LdyhbkVfAUFm++VXlqXrp+/PT7w8ZwPOc4NNtpVPibkWBUd3z/zF/Gi/1hVzWyp2M5FELgbvZxGNUdWQvfKnr3X3xWyg324ynYF5oI4XseDjSZK47lnX3yj40FXAK5/NCeq2CvGXcL4bJaprfNyvwMMlOgupSt+Zs/Lkz7yuB8/U9vq67hvTPsPbJlMRzK6VKMviTPAslHjNZl3azLusnEh4dvfSrw+QSCLWGjfPsb9uixa4CcSVnMYTWXoeznsROQf6axuqhaXVQtfPtkSMqi0E1PEGxJR2HVo53fDls7GPw3jo/0MVRZmbpLXn0fJn13bWZ+bWY+t8nijtBRWNVVUmsore/4T/mwr2RPz+2PktuPsbp+7ATOot6C4zMSNDmKuu3/drwl4pjQoN0bOHqvabA6H8Tp1DsFQpfJaSuZFO69X8vXP1hNQ9UPx3WKfNoXr4oYKedFu71qXWdxpdVkVP0AQhdXf5nXs/P8Xk0eDORyQnOuEJitd5sTX704LsQtUA7AEJus124IxHOCJQlhfadT6Jj0PtrP2fTygYmvnvllovy5WFseT4EEbd5tk7bTlpTk181OMJqOWJl+Y4GqR0nj4RxTu02HPKDqEWKoVmnO3bA9PVWPjEe7/2nLhY0Fqh4NLZk/9jZq7MpC1SOg5diPrSeu2JuLqneUzuJKDt4BVe8gnUWVyneOcctL1XOn37s9p1Y2E/9uFhOqAzmaM9bXqo0BVW83vWpd3Y6vjTWOvimPqrePzluVyp0nkDx4kaq3FUOVqnFftv4ushcLUPXWMVSqVPuykb8uiap/LIZKle7KPd3VUmM1lhegUvXD6bxRpckp7rxRifuJ0hNfvfrkjY68cgAeG6UCAOhvPwSA7weqT3z1+pI6fYkzriSld7PEoOqJQdUTg6onBlVPDKqeGFQ9Mah6YlD1xHB29arsYtJNwIWzq28vrrU3i/bK8HU5zomzq9fZ/0R7wwMsY7zIcXr1pVYWgw2jp1nXXdeGqTFocXb1Zn33vfTjtqdXvnMG6sm8SdNenF09AKAxu0RdYFP33Zaj0F3l8gx9IowD9QCA0vTjbdbsq3NuP9yBYM0mbyB+nDRW/NbEzdy/adRHjFZsO6a9Oj4ubCyMJ/UAABexq2RWoGRWkHR+qBlAzeX7XQ9Uxjq1eZz072zGmfqJxPjo6yckVD0x/geMot1f6RwSKQAAAABJRU5ErkJggg==" alt="Service Points logo" width="22" height="24"><span>Service Points</span></div><div class="top-actions">
+      <button class="ghost-btn back-btn" id="home-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="long">Terug naar dashboard</span><span class="short">Dashboard</span></button>
+      <button class="ghost-btn" id="interest-btn" type="button">Interesse in meer diensten?</button>
+      <button class="ghost-btn lang-btn" id="lang-btn" type="button">EN</button>
+    </div></div></header>
+<section class="hero">
+  <svg class="rings" viewBox="0 0 760 760" aria-hidden="true">
+    <circle cx="380" cy="380" r="200" fill="none" stroke="rgba(57,246,163,.22)"/>
+    <circle cx="380" cy="380" r="290" fill="none" stroke="rgba(57,246,163,.13)"/>
+    <circle cx="380" cy="380" r="370" fill="none" stroke="rgba(57,246,163,.07)"/>
+    <g class="orbit"><circle cx="580" cy="380" r="5" fill="#39f6a3"/><circle cx="580" cy="380" r="16" fill="rgba(57,246,163,.15)"/></g>
+    <g class="orbit slow"><circle cx="380" cy="90" r="3.5" fill="#9afac8"/></g>
+  </svg>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1><span data-t="titel">Partner</span> <span class="accent" data-t="titel_accent">Overzicht</span></h1>
+        <p class="hook"><span data-t="slogan">Eén netwerk. Elke oplossing.</span> <span class="accent" data-t="slogan_accent">Sneller opschalen.</span></p>
+        <p class="lead" data-t="intro">Kies wat bij je past, wij regelen de rest.</p>
+        <dl class="stats"><div><dt data-t="aantal_partners_label">Partners</dt><dd id="stat-total" data-t="aantal_partners">80+</dd></div><div><dt>Categorieën</dt><dd id="stat-cats">10+</dd></div></dl>
+      </div>
+      <div class="how"><h2 data-t="stappen_titel">Zo werkt het</h2><ol><li><span data-t="stap_1">Klik op <em>Neem contact op</em></span></li><li><span data-t="stap_2">Deel de info</span></li><li><span data-t="stap_3">Wij maken een groepsapp of sturen de referral-link</span></li><li><span data-t="stap_4">Jij schaalt op</span></li></ol></div>
+    </div>
+    <ul class="usps">
+      <li><b data-t="punt_1_titel">Dedicated accountmanager</b><span data-t="punt_1_tekst">Alles wordt voor je opgepakt.</span></li>
+      <li><b data-t="punt_2_titel">Referral partners</b><span data-t="punt_2_tekst">Via ons altijd een betere deal.</span></li>
+      <li><b data-t="punt_3_titel">Eén aanspreekpunt</b><span data-t="punt_3_tekst">Snel live.</span></li>
+    </ul>
+  </div>
+</section>
+<div class="wrap layout">
+  <aside class="side" aria-label="Categorieën">
+    <p class="side-label">Categorieën</p>
+    <div class="filter-bar" id="filter-bar">
+    <div class="filter-scroll" id="filters"></div>
+    <div class="filter-compact" id="filters-compact">
+      <button class="chip" id="compact-current-chip" style="display:none;"></button>
+      <button class="chip" id="compact-referral-chip">Referralpartners</button>
+      <div class="compact-dropdown-wrap">
+        <button class="chip" id="compact-all-btn">Alle categorieën ▾</button>
+        <div class="compact-dropdown" id="compact-dropdown"></div>
+      </div>
+    </div>
+  </div>
+  </aside>
+  <main class="results-col">
+    <div id="results"></div>
+  <div class="empty-state" id="empty" style="display:none;">Geen partners gevonden voor deze zoekopdracht.</div>
+  </main>
+</div>
+<footer><div class="wrap"><span>Service Points · Partner overzicht</span><span>Versie <span id="footer-version-name">Rapid 1.1</span></span></div></footer>
+
+
+<div id="ask-answer-wrap"><div id="ask-answer"></div></div>
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<div class="modal-overlay reg-overlay" id="reg-overlay" role="dialog" aria-modal="true" aria-labelledby="reg-title">
+  <div class="modal reg-modal">
+    <button class="ask-close-dot" id="reg-close" type="button">Sluiten</button>
+    <form id="reg-form" class="reg-form" novalidate>
+      <h2 id="reg-title">Aanmelden</h2>
+      <p class="reg-preview" id="reg-preview" hidden>Voorbeeldversie: aanmeldingen worden nog niet opgeslagen.</p>
+      <p class="reg-sub">Voor <b id="reg-partner"></b>. De Partner Manager neemt contact met je op en brengt je in contact met de partner.</p>
+      <label>Naam<input id="reg-naam" name="naam" required autocomplete="name"></label>
+      <label>Telefoonnummer<input name="telefoon" type="tel" required autocomplete="tel" placeholder="+31 6 12345678"><span class="hint">Met landcode. Hierop maken we de groepsapp.</span></label>
+      <label>E-mail <span class="opt">(optioneel)</span><input name="email" type="email" autocomplete="email"></label>
+      <label>Type klant<select name="type" required>
+        <option value="klant bij Service Points">Klant bij Service Points</option>
+        <option value="klant bij SP Lite">Klant bij SP Lite</option>
+        <option value="geen klant">Nog geen klant</option>
+      </select></label>
+      <label>Vragen <span class="opt">(optioneel)</span><textarea name="vragen" rows="3" placeholder="Waar kan de partner je mee helpen?"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="reg-error" id="reg-error" role="alert"></p>
+      <button class="cta-btn wide" id="reg-submit" type="submit">Aanmelding versturen</button>
+    </form>
+    <div class="reg-thanks">
+      <h2>Bedankt voor je aanmelding</h2>
+      <p class="reg-preview" id="reg-preview-2">Voorbeeldversie: deze aanmelding is niet opgeslagen.</p>
+      <p>De Partner Manager neemt zo snel mogelijk contact met je op en maakt een groepsapp met jou en de partner.</p>
+      <button class="modal-btn" id="reg-done" type="button">Sluiten</button>
+    </div>
+  </div>
+</div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <button class="drawer-close" id="drawer-close" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+<div class="modal-overlay" id="interest-overlay" role="dialog" aria-modal="true" aria-labelledby="interest-title">
+  <div class="modal">
+    <h2 id="interest-title">Interesse in meer diensten?</h2>
+    <p class="interest-text"><strong>Niet alle partners staan vermeld.</strong> Wil je een andere partner of heb je interesse in meer diensten? Neem dan contact op met je accountmanager of met het supportteam.</p>
+    <div class="modal-actions"><button class="modal-btn" id="interest-close" type="button">Sluiten</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="version-overlay" role="dialog" aria-modal="true" aria-labelledby="version-title">
+  <div class="modal">
+    <button class="ask-close-dot" id="version-close" type="button"><span class="dot"></span>Sluiten</button>
+    <h2 id="version-title">Versie-informatie</h2>
+    <div class="version-modal-body">
+      <div class="v-name"><span id="version-name-modal">Rapid 1.1</span> <a class="v-info" href="https://www.youtube.com/watch?v=c-HO1E9vm0Y" target="_blank" rel="noopener" title="Waarom deze naam?">i</a></div>
+      <div>Deze versie staat online sinds <strong>15 oktober 2026</strong>.</div>
+    </div>
+  </div>
+</div>
+<script>
+let DATA = {};
+
+function normalizeData(){
+// Overtollige spaties in brondata opschonen (bv. "Loox        ‼️") en referral-partners herkennen
+Object.keys(DATA).forEach(cat => {
+  DATA[cat].forEach(p => {
+    Object.keys(p).forEach(k => {
+      if(typeof p[k] === 'string') p[k] = p[k].replace(/\s+/g, ' ').trim();
+    });
+    if(/‼️|‼/.test(p.name)){
+      p.referral = true;
+      p.name = p.name.replace(/‼️|‼/g, '').replace(/\s+/g, ' ').trim();
+    } else {
+      p.referral = false;
+    }
+    const hasContent = !!((p.benefits||'').trim() || (p.sales_args||'').trim() || (p.usps||'').trim() || ((p.deal||'').trim() && !/^volgt$/i.test(p.deal.trim())));
+    p.soon = !hasContent && /(nog niet live|volgt)/i.test((p.when||'') + ' ' + (p.service||''));
+    if(p.soon){ if(/(nog niet live|volgt)/i.test(p.service||'')) p.service=''; p.when=''; }
+  });
+});
+}
+normalizeData();
+
+let CATEGORY_ORDER = ["Meta Marketing", "Google Marketing", "Email Marketing", "E-commerce Tools", "Finance & Legal", "Customer service", "Payment Provider", "Credit Lines", "Retourservice/ Fulfilment", "Business coach"];
+
+const CATEGORY_LABELS = {
+  "Meta Marketing": "Marketing — Meta/FB",
+  "Google Marketing": "Marketing — Google",
+  "Email Marketing": "Marketing — E-mail",
+  "Credit Lines": "Credit Lines",
+  "E-commerce Tools": "E-commerce Tools",
+  "Finance & Legal": "Finance & Legal",
+  "Customer service": "Customer service",
+  "Payment Provider": "Payment Providers",
+  "Retourservice/ Fulfilment": "Retourservice / Fulfilment",
+  "Business coach": "Businesscoaches"
+};
+
+const REFERRAL_KEY = "__referral__";
+const REFERRAL_LABEL = "Referralpartners";
+
+
+let activeCat = "all";
+let activeSub = "";
+let query = "";
+
+
+function esc(s){
+  if(!s) return "";
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function cleanUrl(u){
+  if(!u) return "";
+  return u.trim();
+}
+
+function partnerMatches(p, q){
+  if(!q) return true;
+  const hay = (p.name+" "+p.service+" "+p.when+" "+p.benefits+" "+p.usps).toLowerCase();
+  return hay.includes(q);
+}
+
+function hasRealDeal(deal){
+  return deal && !/^(geen|none|n\.?v\.?t\.?|-)$/i.test(deal.trim());
+}
+
+function allReferralPartners(){
+  const out = [];
+  CATEGORY_ORDER.forEach(cat => {
+    (DATA[cat]||[]).forEach(p => { if(p.referral) out.push({p, cat}); });
+  });
+  return out;
+}
+
+const SUB_DESCR = {
+  "Omzet & Upsells (AOV, LTV)": "Meer omzet uit bestaande bezoekers en klanten: verlaten winkelwagens, upsells, coaching, hogere orderwaarde (AOV) en klantwaarde (LTV).",
+  "Tracking & Analytics": "Betere data en inzicht: tracking, winst per product en advertentieprestaties.",
+  "Shopify & Automatisering": "Shopify-store bouwen of verbeteren, producten uploaden en processen automatiseren.",
+  "Risico & Bescherming": "Chargebacks, disputes, fraude en veiligheid van accounts en betalingen.",
+  "Team & Management": "Tools om je team en personeel te sturen: urenregistratie, productiviteit en planning."
+};
+function subsOf(cat){
+  const out = [];
+  (DATA[cat]||[]).forEach(p => { if(p.sub){ const g = out.find(x => x.key===p.sub); if(g) g.n++; else out.push({key:p.sub, n:1}); } });
+  return out;
+}
+function groupedGrid(list, cat){
+  if(!list.some(p => p.sub)) return `<div class="grid">${list.map(p => card(p, cat)).join("")}</div>`;
+  const groups = [];
+  list.forEach(p => {
+    const key = p.sub || "Overig";
+    let g = groups.find(x => x.key === key);
+    if(!g){ g = {key, items: []}; groups.push(g); }
+    g.items.push(p);
+  });
+  return groups.map(g => `<div class="sub-title">${esc(g.key)} <span>${g.items.length}</span></div>${SUB_DESCR[g.key] ? `<div class="sub-descr">${esc(SUB_DESCR[g.key])}</div>` : ""}<div class="grid">${g.items.map(p => card(p, cat)).join("")}</div>`).join("");
+}
+function closeSubMenu(){ const m = document.getElementById('sub-menu'); if(m) m.remove(); }
+function openSubMenu(chip, cat){
+  closeSubMenu();
+  const subs = subsOf(cat);
+  const m = document.createElement('div');
+  m.id = 'sub-menu'; m.className = 'sub-menu';
+  const mk = (label, n, sub) => {
+    const b = document.createElement('button');
+    b.className = 'sub-menu-item' + ((activeCat===cat && activeSub===sub) ? ' active' : '');
+    b.innerHTML = `<span>${esc(label)}</span><span class="count">${n}</span>`;
+    b.onclick = (ev) => { ev.stopPropagation(); activeCat = cat; activeSub = sub; closeSubMenu(); render(); };
+    m.appendChild(b);
+  };
+  mk('Alle ' + (CATEGORY_LABELS[cat]||cat), DATA[cat].length, '');
+  subs.forEach(g => mk(g.key, g.n, g.key));
+  document.body.appendChild(m);
+  const r = chip.getBoundingClientRect();
+  if(window.innerWidth > 960){ m.style.top = Math.max(12, Math.min(r.top, window.innerHeight - m.offsetHeight - 12)) + 'px'; m.style.left = (r.right + 10) + 'px'; }
+  else { m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(12, Math.min(r.left, window.innerWidth - m.offsetWidth - 12)) + 'px'; }
+}
+document.addEventListener('click', (ev) => { if(!ev.target.closest('#sub-menu') && !ev.target.closest('.chip.has-sub')) closeSubMenu(); });
+let __subY=0; document.addEventListener('click',()=>{__subY=window.scrollY},true); window.addEventListener('scroll', ()=>{ if(Math.abs(window.scrollY-__subY)>40) closeSubMenu(); }, {passive:true});
+
+function buildFilters(){
+  const el = document.getElementById('filters');
+  el.innerHTML = "";
+  const total = Object.values(DATA).reduce((a,b)=>a+b.length,0);
+  const allChip = document.createElement('button');
+  allChip.className = 'chip' + (activeCat==='all' ? ' active' : '');
+  allChip.innerHTML = `Alle categorieën`;
+  allChip.onclick = () => { activeCat = 'all'; activeSub = ''; closeSubMenu(); render(); };
+  el.appendChild(allChip);
+
+  CATEGORY_ORDER.forEach(cat => {
+    if(!DATA[cat] || !DATA[cat].length) return;
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (activeCat===cat ? ' active' : '');
+    const hasSub = subsOf(cat).length > 0;
+    // Zijbalk: categorie kiezen = direct filteren; subcategorieën staan ingesprongen eronder (geen popup)
+    chip.innerHTML = `<span class="lbl">${esc(CATEGORY_LABELS[cat]||cat)}</span><span class="count">${DATA[cat].length}</span>${hasSub ? '<span class="caret" aria-hidden="true">▾</span>' : ''}`;
+    chip.dataset.cat = cat;
+    if(hasSub){ chip.classList.add('has-sub'); chip.setAttribute('aria-expanded', activeCat===cat ? 'true' : 'false'); }
+    if(activeCat===cat && activeSub) chip.classList.add('parent-of-active');
+    chip.onclick = () => { activeCat = cat; activeSub = ''; closeSubMenu(); render(); };
+    el.appendChild(chip);
+    if(hasSub && activeCat===cat){
+      subsOf(cat).forEach(g => {
+        const sc = document.createElement('button');
+        sc.type = 'button';
+        sc.className = 'chip sub-chip' + (activeSub===g.key ? ' active' : '');
+        sc.innerHTML = `<span class="lbl">${esc(g.key)}</span><span class="count">${g.n}</span>`;
+        sc.onclick = () => { activeCat = cat; activeSub = g.key; render(); };
+        el.appendChild(sc);
+      });
+    }
+  });
+
+  const refCount = allReferralPartners().length;
+  if(refCount){
+    const chip = document.createElement('button');
+    chip.className = 'chip referral-chip' + (activeCat===REFERRAL_KEY ? ' active' : '');
+    chip.innerHTML = `${REFERRAL_LABEL} <span class="count">${refCount}</span>`;
+    chip.onclick = () => { activeCat = REFERRAL_KEY; activeSub = ''; closeSubMenu(); render(); };
+    el.appendChild(chip);
+  }
+}
+
+function buildCompactFilters(){
+  // Dropdown-inhoud ("Alle categorieën" + elke losse categorie)
+  const dd = document.getElementById('compact-dropdown');
+  dd.innerHTML = "";
+  const total = Object.values(DATA).reduce((a,b)=>a+b.length,0);
+
+  const allItem = document.createElement('button');
+  allItem.className = 'compact-dropdown-item' + (activeCat==='all' ? ' active' : '');
+  allItem.innerHTML = `<span>Alle categorieën</span>`;
+  allItem.onclick = () => { activeCat = 'all'; activeSub = ''; render(); closeCompactDropdown(); };
+  dd.appendChild(allItem);
+
+  CATEGORY_ORDER.forEach(cat => {
+    if(!DATA[cat] || !DATA[cat].length) return;
+    const item = document.createElement('button');
+    item.className = 'compact-dropdown-item' + (activeCat===cat ? ' active' : '');
+    item.innerHTML = `<span>${esc(CATEGORY_LABELS[cat]||cat)}</span><span class="count">${DATA[cat].length}</span>`;
+    item.onclick = () => { activeCat = cat; activeSub = ''; render(); closeCompactDropdown(); };
+    dd.appendChild(item);
+    subsOf(cat).forEach(g => {
+      const si = document.createElement('button');
+      si.className = 'compact-dropdown-item sub' + ((activeCat===cat && activeSub===g.key) ? ' active' : '');
+      si.style.paddingLeft = '28px';
+      si.innerHTML = `<span>↳ ${esc(g.key)}</span><span class="count">${g.n}</span>`;
+      si.onclick = () => { activeCat = cat; activeSub = g.key; render(); closeCompactDropdown(); };
+      dd.appendChild(si);
+    });
+  });
+
+  // "Alle categorieën"-knop: highlight wanneer die actief staat
+  const allBtn = document.getElementById('compact-all-btn');
+  allBtn.classList.toggle('active', activeCat === 'all');
+  const curLabel = activeCat === 'all' ? 'Alle categorieën' : activeCat === REFERRAL_KEY ? REFERRAL_LABEL : (CATEGORY_LABELS[activeCat]||activeCat) + (activeSub ? ' · ' + activeSub : '');
+  allBtn.innerHTML = `<span class="lbl">Categorie</span><span class="val">${esc(curLabel)}</span><span aria-hidden="true">▾</span>`;
+
+  // Referralpartners-knop: altijd zichtbaar, highlight wanneer actief
+  const refBtn = document.getElementById('compact-referral-chip');
+  const refCount = allReferralPartners().length;
+  refBtn.innerHTML = `${REFERRAL_LABEL} <span class="count">${refCount}</span>`;
+  refBtn.classList.toggle('active', activeCat === REFERRAL_KEY);
+  refBtn.style.display = refCount ? '' : 'none';
+  refBtn.onclick = () => { activeCat = REFERRAL_KEY; activeSub = ''; render(); closeCompactDropdown(); };
+
+  // Huidige specifieke categorie: alleen tonen als het geen "alle" of "referral" is
+  const curChip = document.getElementById('compact-current-chip');
+  if(activeCat !== 'all' && activeCat !== REFERRAL_KEY && DATA[activeCat]){
+    curChip.style.display = '';
+    curChip.className = 'chip active';
+    curChip.innerHTML = `${esc(CATEGORY_LABELS[activeCat]||activeCat)}${activeSub ? ' · ' + esc(activeSub) : ''} <span class="count">${activeSub ? DATA[activeCat].filter(p=>p.sub===activeSub).length : DATA[activeCat].length}</span>`;
+    curChip.onclick = null;
+  } else {
+    curChip.style.display = 'none';
+  }
+}
+
+function closeCompactDropdown(){
+  document.getElementById('compact-dropdown').classList.remove('open');
+}
+
+document.getElementById('compact-all-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.getElementById('compact-dropdown').classList.toggle('open');
+});
+document.addEventListener('click', (e) => {
+  const wrap = document.querySelector('.compact-dropdown-wrap');
+  if(wrap && !wrap.contains(e.target)) closeCompactDropdown();
+});
+
+// Compacte balk activeren zodra er voorbij de hero gescrold wordt
+let compactActive = false;
+function updateFilterBarCompact(){
+  const shouldCompact = document.getElementById('filters').getBoundingClientRect().bottom < 0;
+  if(shouldCompact === compactActive) return;
+  compactActive = shouldCompact;
+  document.getElementById('filter-bar').classList.toggle('is-compact', shouldCompact);
+  if(!shouldCompact) closeCompactDropdown();
+}
+window.addEventListener('scroll', updateFilterBarCompact, { passive: true });
+
+const URL_REGEX = /(https?:\/\/[^\s]+)/g;
+
+// Vervangt losse URL's binnen een tekst door een klikbaar (i)-icoontje i.p.v. de volledige link te tonen.
+// Als het veld UITSLUITEND uit een link bestaat, wordt er "klik voor meer info" bij gezet zodat
+// er niet alleen een kaal icoontje staat.
+function linkifyDetailText(text){
+  const trimmed = text.trim();
+  if(/^https?:\/\/\S+$/.test(trimmed)){
+    return `<a class="inline-info-link-full" href="${esc(trimmed)}" target="_blank" rel="noopener"><span class="i-dot">i</span> klik voor meer info</a>`;
+  }
+  const parts = text.split(URL_REGEX);
+  return parts.map((part, i) => {
+    if(i % 2 === 1){
+      return `<a class="inline-info-link" href="${esc(part.trim())}" target="_blank" rel="noopener" title="Meer info / link">i</a>`;
+    }
+    return esc(part);
+  }).join('');
+}
+
+function detailRow(label, text){
+  if(!text) return "";
+  return `<div class="detail-row"><div class="detail-label">${esc(label)}</div><div class="detail-text">${linkifyDetailText(text)}</div></div>`;
+}
+
+// Splitst een blok als "USP 1: ... USP 2: ... USP 3: ..." op in losse punten voor een nette lijst
+function parseUsps(text){
+  if(!text) return [];
+  return text.split(/USP\s*\d+\s*:\s*/i).map(s => s.trim()).filter(Boolean);
+}
+
+function uspRow(text){
+  const items = parseUsps(text);
+  if(!items.length) return "";
+  return `<div class="detail-row">
+    <div class="detail-label">USP's</div>
+    <ul class="usp-list">${items.map(i => `<li>${linkifyDetailText(i)}</li>`).join('')}</ul>
+  </div>`;
+}
+
+// Generieke lijst-weergave voor de rijkere onepager-secties (Voor wie, Onboarding, Diensten, Commercieel)
+function listRow(label, items){
+  if(!items || !items.length) return "";
+  return `<div class="detail-row">
+    <div class="detail-label">${esc(label)}</div>
+    <ul class="usp-list">${items.map(i => `<li>${linkifyDetailText(i)}</li>`).join('')}</ul>
+  </div>`;
+}
+
+// Voorwaarden tonen we altijd, ook als het veld leeg is (dan met een duidelijke "Geen voorwaarden")
+function conditionsRow(text){
+  const value = (text && text.trim()) ? linkifyDetailText(text) : 'Geen voorwaarden';
+  return `<div class="detail-row"><div class="detail-label">Voorwaarden</div><div class="detail-text">${value}</div></div>`;
+}
+
+// Eén centraal onepager-document met verdiepende info per payment-partner, door Cas up-to-date
+// gehouden. We linken er alleen naar (i.p.v. de inhoud hier te dupliceren), zodat wijzigingen
+// altijd meteen kloppen zonder dat het overzicht hier bijgewerkt hoeft te worden.
+
+const PARTNER_COPY = {"Ad Guardians": {"what": "Levert complete Meta-infrastructuur om te kunnen adverteren: agency ad accounts, Business Manager en snelle vervanging van geblokkeerde accounts.", "ben": ["Blijf adverteren, ook bij blokkades", "1% top-up fee en geen spendlimieten", "Eigen dashboard en dagelijkse support"]}, "Easy Scale Media": {"what": "Levert stabiele agency ad accounts voor Meta, Google en TikTok en helpt met top-ups, compliance en opschalen.", "ben": ["Snelle top-ups: 95% binnen 30 minuten", "24/7 support en policy compliance checks", "Minder risico op blokkades bij opschalen"]}, "Boost Ecom Ads": {"what": "Maakt conversiegerichte video-ads, foto’s en UGC-content voor e-commercemerken en helpt bij testen en opschalen op Meta.", "ben": ["Professionele video- en foto-ads, inclusief UGC", "Hooks en scripts op basis van doelgroepdata", "Creatives, testing en media buying bij één partner"]}, "Multifeed Media Buying": {"what": "Beheert advertentiecampagnes op basis van data en breidt bestaande Google Merchant Centers uit naar nieuwe markten.", "ben": ["Je advertentiebudget efficiënter ingezet", "CRO-audit van je volledige funnel", "Toegang tot nieuwe markten via Google Multi-Feed"]}, "Ethereal Solutions": {"what": "Helpt bij Google Merchant Center-goedkeuring en compliance en bouwt op maat een GMC-compliant webshop.", "ben": ["No cure, no pay: je betaalt alleen bij succes", "Proactieve monitoring tegen schorsingen", "Webshop van design tot policies compliant"]}, "Fixable solutions": {"what": "Herstelt geschorste Google Merchant Center- en Google Ads-accounts en zet nieuwe accounts volledig compliant op.", "ben": ["Bewezen herstelproces, gemiddeld 7 dagen", "100+ succesvolle cases", "Een structurele oplossing, geen tijdelijke fix"]}, "Feedflow": {"what": "Levert kant-en-klare Shopify-stores met een goedgekeurd Google Merchant Center en beheert je Google Ads.", "ben": ["Sneller live op Google Shopping", "Hulp bij afkeuringen en suspensions", "Dagelijkse optimalisatie en wekelijkse strategie"]}, "Hyperroas": {"what": "Beheert Google Ads als extra verkoopkanaal naast Meta en TikTok voor brand- en nichestores. Geschikt vanaf €1.000 per dag advertentiebudget.", "ben": ["Potentieel 20 tot 30% extra omzet", "Minder afhankelijk van Meta en TikTok", "Volledig uitbesteed, met tweewekelijks strategiegesprek"]}, "Ecomflows": {"what": "Bouwt complete Klaviyo-e-mailflows en beheert campagnes om meer omzet uit je bestaande klanten te halen.", "ben": ["Meer herhaalaankopen en extra omzet", "Flows binnen enkele dagen live", "Eigen dashboard met omzet per flow"]}, "Winningflows": {"what": "Richt complete Klaviyo-e-mailmarketing voor je in: strategie, copy, design, flows en campagnes.", "ben": ["Systeem dat automatisch omzet blijft draaien", "Eenmalige setup of volledig beheer", "Volledige inzage in je eigen Klaviyo-dashboard"]}, "Emailmeester.nl": {"what": "Bouwt e-mailstrategieën, campagnes en automatiseringen in Klaviyo voor webshops.", "ben": ["Meer omzet uit je bestaande klantenbestand", "Persoonlijke begeleiding en maandelijkse strategiesessie", "Snelle communicatie en 24/7 support"]}, "BYL CRO": {"what": "Optimaliseert je volledige funnel met CRO, data en research, van creative en landingspagina tot checkout.", "ben": ["Meer omzet uit je bestaande verkeer", "Concrete optimalisaties op pagina, prijs en offers", "Nieuwe funnels op basis van data"]}, "Outcraft": {"what": "AI-sales-agent die leads en klanten opvolgt via telefoon, WhatsApp, sms en e-mail en verlaten winkelwagens herstelt. Interessant bij betaald verkeer en een AOV vanaf $100.", "ben": ["Leads direct opgevolgd", "Verlaten winkelwagens hersteld en meer upsells", "Minder handmatig klantcontact"]}, "Selluxe": {"what": "Bouwt en verbetert Shopify-webshops met custom development, gericht op betere commerciële resultaten.", "ben": ["Meer dan 3.000 Shopify-webshops gebouwd", "Nederlands team met snelle oplevering", "Oplossingen die meegroeien met je webshop"]}, "TrackBee": {"what": "Server-side tracking voor Shopify, die conversiedata vangt die browserpixels missen door iOS, adblockers en cookiebeperkingen.", "ben": ["Betere datakwaliteit door verrijkte sessies", "Data naar Meta, Google, TikTok, GA4 en Klaviyo", "Slimmere campagnes en efficiënter budget"]}, "Blink": {"what": "Dashboard dat Shopify, Google Ads, orders, voorraad en financiële data samenbrengt, met AI-coach en meldingen.", "ben": ["Alles op één plek, in realtime", "AI-inzichten en direct melding bij problemen", "Winst- en cashflowinzicht, ook voor meerdere stores"]}, "Ecomeye": {"what": "Zet productlinks automatisch om in complete Shopify-productpagina’s met SEO-teksten en unieke AI-afbeeldingen.", "ben": ["Tot 97% minder tijd en kosten", "Bulk publiceren naar meerdere stores en talen", "Copyright- en counterfeit-check op producten"]}, "Pythago": {"what": "Profittracker die Shopify en Google Ads koppelt en de echte winst per product en campagne laat zien.", "ben": ["Zien welke producten winst opleveren", "Winnaars en verliezers snel herkennen", "Budget sturen naar winstgevende producten en landen"]}, "Pinscale": {"what": "Verzorgt Pinterest-marketing als extra verkoopkanaal, ook geschikt voor beginners. Vooral interessant vanaf €2K omzet per dag.", "ben": ["Goedkopere advertenties", "Veel koopgerichte bezoekers", "Vaak meer omzet uit hetzelfde budget"]}, "Winninghunter": {"what": "Product- en advertentieresearchtool met actuele e-commercedata, iedere 24 uur ververst.", "ben": ["Bespaart uren aan onderzoekstijd", "Meer filters en inzichten dan de Meta Ad Library", "Concurrenten volgen via koppeling met AI-tools"]}, "Hubstaff": {"what": "Tool voor urenregistratie, productiviteitsinzicht, planning en betalingen voor teams en freelancers.", "ben": ["Automatische tijdregistratie en timesheets", "Inzicht in activiteit en productiviteit", "Koppelingen met 35+ tools"]}, "Nord VPN": {"what": "Beveiligt je verbindingen met een VPN en een dedicated IP-adres, en beheert wachtwoorden veilig met NordPass.", "ben": ["Vast, eigen IP voor Shopify-, ad- en betaalaccounts", "Bescherming tegen malware, phishing en trackers", "Tot 10 apparaten tegelijk beveiligd"]}, "Sms go": {"what": "Herstelt verlaten winkelwagens automatisch via sms en bouwt sms-flows voor upsells en winback.", "ben": ["Tot 35% van de verlaten winkelwagens terug", "Open rate van meer dan 99%", "Tweerichtingscommunicatie met je klanten"]}, "Disputifier": {"what": "Automatiseert chargeback-disputes: verzamelt bewijs en dient dit automatisch in bij betaalproviders.", "ben": ["Hogere winrates en meer grip op disputes", "Preventie via realtime Verifi- en Ethoca-alerts", "Fraudedetectie en analytics in één platform"]}, "Visionary services": {"what": "Reputatiemanagement met Trustpilot-dienstverlening, aangevuld met payment-, ads- en GMC-oplossingen.", "ben": ["Live tracking via eigen dashboard", "Replacement garantie", "24/7 support"]}, "Loox": {"what": "Verzamelt klantreviews met foto’s en video’s en toont ze met widgets in je Shopify-webshop.", "ben": ["Automatische reviewverzoeken na aankoop", "Social proof op product-, home- en checkoutpagina", "Meer vertrouwen en hogere conversie"]}, "Suits Finance": {"what": "Boekhouding, belasting, juridische zaken en strategisch advies voor e-commerce, bij één partij.", "ben": ["Eén partner voor financiën en legal", "Btw, internationale structuren en compliance", "Ondersteuning bij internationale groei"]}, "SLC Studio Legale": {"what": "Juridische ondersteuning voor webshops: payment-processorproblemen, compliance, contracten en merkregistratie.", "ben": ["Hulp bij blokkades en geschillen met payment processors", "Voorwaarden, privacybeleid en GDPR geregeld", "Begeleiding bij internationale groei"]}, "DropshipBoekhouder": {"what": "Neemt de boekhouding en btw-aangiftes van e-commerceondernemers over, met focus op dropshipping.", "ben": ["Minder administratieve zorgen", "Gekoppeld aan webshop en bank, grotendeels geautomatiseerd", "Persoonlijke support van boekhouders met e-commerce-ervaring"]}, "InboxUnity": {"what": "Neemt je klantenservice over via e-mail, chat, WhatsApp en social media, inclusief betalingsgeschillen en refunds.", "ben": ["Meertalige support door ervaren agents met AI", "Complete Zendesk-omgeving ingericht", "Minder werkdruk en tevredener klanten"]}, "IcarusCs": {"what": "Eigen serviceteam met AI-ondersteuning en volledige inrichting van je helpdesksysteem. Geschikt vanaf ongeveer €500 omzet per dag.", "ben": ["Europese medewerkers vanaf €12,65 per uur", "Geen opstartkosten, vaak dezelfde dag operationeel", "Gemiddeld binnen één uur reactie"]}, "Backbone customer Service": {"what": "Richt je klantenservice in met CRM en automatiseringen en levert getrainde service- en backendmedewerkers.", "ben": ["Professioneel uitbesteden zonder grip te verliezen", "Dagelijkse monitoring van service, refunds en disputes", "Een team dat meegroeit met je webshop"]}, "CheckyPro": {"what": "Combineert checkout en betalingen met lokale betaalmethodes zoals iDEAL, Bancontact en creditcard. Ook als back-up payment provider.", "ben": ["Lagere transactiekosten, geen verborgen kosten", "Snelle onboarding", "Ingebouwde chargeback-preventie"]}, "Airwallex": {"what": "Wereldwijde payment-infrastructuur voor internationale betalingen, meerdere valuta en lokale betaalmethodes. Ook als back-up provider.", "ben": ["Snellere internationale betalingen", "Lagere transactiekosten", "Eenvoudig financieel beheer"]}, "Monee": {"what": "Platform voor payments, supply chain, risk management en support, met 20+ betaalmethodes en chargebackbescherming.", "ben": ["Dedicated accountmanager", "Meer betaalmogelijkheden en betere conversie", "Lagere risico’s en ondersteuning bij groei"]}, "R.E.D. Services": {"what": "Neemt je retourproces over met een Nederlands retouradres, ontvangst, verwerking en communicatie met je klant.", "ben": ["Minder klachten en negatieve reviews", "Bewijs vastgelegd voor eventuele disputes", "Ook een zakelijk postadres met KvK-inschrijving mogelijk"]}, "Rimco Fulfilment": {"what": "Neemt fulfilment over vanuit Nederland: inslag, opslag, verzending en retouren, gekoppeld aan je webshop.", "ben": ["Levering in 1 tot 2 werkdagen in NL, BE en DE", "Branded verpakkingen en Track & Trace", "Orders en voorraad realtime gekoppeld"]}, "Yours Value Logistics": {"what": "Fulfilment en retourlogistiek vanuit Nederland, met een eigen accountmanager en realtime portaal.", "ben": ["Next day delivery in NL en BE bij bestelling vóór 23:50", "Koppeling met 150+ webshops en marketplaces", "Eigen accountmanager en slimme retourinzichten"]}, "Ray nomden": {"what": "Persoonlijke 1-op-1 coaching voor ondernemers, gericht op energie, focus, gezondheid en prestaties.", "ben": ["Persoonlijk gezondheidsplan op maat", "Regie over voeding en leefstijl", "Meer energie en focus voor je onderneming"]}, "The Pure Man": {"what": "Business coaching op strategie, mindset, structuur en leiderschap.", "ben": ["Knelpunten vertaald naar concrete acties", "Meer focus en betere besluitvorming", "Een professioneler en schaalbaarder bedrijf"]}, "T.vP. Studios": {"what": "Beheert winstgerichte Google Ads-campagnes (Shopping en Performance Max) en adviseert over pricing, marges en COGS. Zelf Service Points-klant, met eigen webshop-ervaring.", "ben": ["Heldere communicatie en snelle support", "Twee specialisten: Google Ads en webshopoptimalisatie", "Geen lange contracten"]}};
+function partnerCopy(p){ return PARTNER_COPY[String(p.name||'').replace(/\u203C\uFE0F?/g,'').trim()] || null; }
+function benefitsRow(p, cp){
+  if(cp && cp.ben && cp.ben.length) return `<div class="detail-row"><div class="detail-label">Voordelen</div><ul class="usp-list">${cp.ben.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>`;
+  return detailRow("Voordelen", p.benefits);
+}
+
+// ---------- Koppeling met de sheet "SP Partner Overzicht" ----------
+// Web-app-URL van het script in de sheet (eindigt op /exec). Eén URL voor partners, teksten en aanmeldingen.
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzjIlVNNgdfnx_0JO6_QIwiK8bpffR91bIDmI7QGqqwNKnUgK2ujQwDbXI51qwwodPm/exec';
+
+// ---------- Zichtbaarheid (kolom "Intern of Extern" in de sheet) ----------
+// E = extern zichtbaar, - = alleen intern, ? = nog beoordelen (niet zichtbaar). Data zonder deze kolom wordt ongewijzigd getoond.
+function applyVisibility(){
+  Object.keys(DATA).forEach(cat => {
+    if(!DATA[cat].some(p => 'zichtbaar' in p)) return;
+    DATA[cat] = DATA[cat].filter(p => String(p.zichtbaar||'').trim().toUpperCase() === 'E');
+    if(!DATA[cat].length) delete DATA[cat];
+  });
+}
+applyVisibility();
+
+// ---------- Live data uit de sheet "Huidige Partners" ----------
+// Web-app-URL van PartnersApi.gs (eindigt op /exec). Leeg = de data die in dit bestand staat.
+const PARTNERS_URL = SHEET_URL;
+let __TEKSTEN = null;
+let __loadFailed = false;
+// Teksten uit het tabblad "Teksten" in de sheet: elk element met data-t="sleutel" krijgt de tekst uit de sheet
+function applyTexts(){
+  if(!__TEKSTEN) return;
+  Object.keys(__TEKSTEN).forEach(k => {
+    const v = String(__TEKSTEN[k] || '').trim();
+    if(v) document.querySelectorAll('[data-t="' + k + '"]').forEach(el => { el.textContent = v; });
+  });
+}
+async function loadPartners(){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try{
+    const r = await fetch(PARTNERS_URL, {signal: ctrl.signal});
+    const res = await r.json();
+    // Nieuw formaat: {partners, teksten}; oud formaat: alleen de partners
+    const fresh = res && res.partners ? res.partners : res;
+    if(res && res.teksten) __TEKSTEN = res.teksten;
+    if(res && res.teksten_en && LANG === 'en') __TEKSTEN = Object.assign({}, __TEKSTEN, Object.fromEntries(Object.entries(res.teksten_en).filter(([k,v]) => String(v).trim())));
+    if(!fresh || typeof fresh !== 'object' || Array.isArray(fresh)) throw new Error('onverwachte data');
+    DATA = fresh;
+    normalizeData();
+    applyVisibility();
+    applyLanguage();
+    CATEGORY_ORDER = Object.keys(DATA);   // volgorde van de categorieën = volgorde in de sheet
+    SEARCH_INDEX = null;
+  }catch(e){
+    __loadFailed = true;
+    console.warn('Partnerdata uit de sheet niet geladen:', e);
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
+// ---------- Kaart + detailpaneel (alleen weergave; data en filters ongewijzigd) ----------
+// "Neem contact op" opent het eigen aanmeldformulier (zie REGISTRATION_URL onderaan)
+const __P = new Map();
+const __CHEV = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`;
+
+function partnerLinks(p){
+  const links = [];
+  if(p.sp_page) links.push(`<a class="link-btn primary" href="${cleanUrl(p.sp_page)}" target="_blank" rel="noopener">SP partnerpagina ↗</a>`);
+  // Bewust geen directe website-link: klanten gaan via SP (contactformulier of SP-partnerpagina), zodat deal en referral-tracking blijven gelden
+  if(p.more_info) links.push(`<a class="link-btn" href="${cleanUrl(p.more_info)}" target="_blank" rel="noopener">Meer info ↗</a>`);
+  return links;
+}
+function badgesHtml(p){
+  return `${p.soon ? `<span class="badge soon">Nieuw</span>` : ""}${p.referral ? `<span class="badge referral">Referral</span>` : ""}${hasRealDeal(p.deal) ? `<span class="badge deal">Deal</span>` : ""}`;
+}
+function contactBtn(cls){
+  return `<button type="button" class="cta-btn ${cls||''}">Neem contact op</button>`;
+}
+
+function sheetCopy(p){
+  const ben = Array.isArray(p.ben) ? p.ben : String(p.ben||'').split(/\n|;|•/).map(x => x.trim()).filter(Boolean);
+  if(p.what || ben.length) return {what: p.what || (partnerCopy(p)||{}).what || p.when, ben: ben.length ? ben : ((partnerCopy(p)||{}).ben || [])};
+  return null;
+}
+
+function card(p, cat){
+  const key = cat + '::' + p.name;
+  __P.set(key, {p, cat});
+  const cp = sheetCopy(p) || partnerCopy(p);
+  const what = cp ? cp.what : p.when;
+  const links = partnerLinks(p);
+  return `
+  <article class="card${p.soon ? ' is-soon' : ''}" data-cat="${esc(cat)}" data-key="${esc(key)}">
+    <div class="card-top">
+      <div>
+        <h3 class="card-name">${esc(p.name)}</h3>
+        ${p.service ? `<div class="card-service">${esc(p.service)}</div>` : ""}
+      </div>
+      <div class="badge-row">${badgesHtml(p)}</div>
+    </div>
+    ${p.soon ? `<div class="soon-note"><b>Nieuwe partner in ons netwerk</b>Meer informatie volgt binnenkort. Neem contact op voor de mogelijkheden.</div>` : ""}
+    ${what ? `<p class="card-when">${esc(what)}</p>` : ""}
+    ${hasRealDeal(p.deal) ? `<div class="deal-box"><span class="deal-label">SP-deal</span><span class="deal-text">${esc(p.deal)}</span></div>` : ""}
+    ${links.length ? `<div class="link-row">${links.join("")}</div>` : ""}
+    <div class="card-actions">
+      ${contactBtn()}
+      ${p.soon ? "" : `<button type="button" class="more-btn">Details ${__CHEV}</button>`}
+    </div>
+  </article>`;
+}
+
+function partnerDetailHtml(p, cat){
+  const cp = sheetCopy(p) || partnerCopy(p);
+  const what = cp ? cp.what : p.when;
+  const links = partnerLinks(p);
+  return `
+    <div class="dr-cat">${esc(CATEGORY_LABELS[cat]||cat)}${p.sub ? ' · ' + esc(p.sub) : ''}</div>
+    <h2 class="dr-name" id="drawer-title">${esc(p.name)}</h2>
+    ${p.service ? `<div class="dr-service">${esc(p.service)}</div>` : ""}
+    <div class="badge-row dr-badges">${badgesHtml(p)}</div>
+    ${what ? `<div class="detail-row"><div class="detail-label">Wat doet deze partner</div><div class="detail-text">${esc(what)}</div></div>` : ""}
+    ${hasRealDeal(p.deal) ? `<div class="deal-box"><span class="deal-label">SP-deal</span><span class="deal-text">${esc(p.deal)}</span></div>` : ""}
+    <div class="dr-actions">${contactBtn('wide')}${links.length ? `<div class="link-row">${links.join("")}</div>` : ""}</div>
+    ${benefitsRow(p, cp)}
+    ${/* Verkoopargumenten blijven intern (besluit Cas 10-12) */""}
+    ${uspRow(p.usps)}
+    <div class="card-help">Meer vragen? Bericht je account manager of het support team!</div>`;
+}
+
+let __lastFocus = null;
+function openPartner(cardEl){
+  const hit = cardEl && __P.get(cardEl.dataset.key);
+  if(!hit || hit.p.soon) return;
+  closeSubMenu();
+  __lastFocus = document.activeElement;
+  document.getElementById('drawer-body').innerHTML = partnerDetailHtml(hit.p, hit.cat);
+  document.getElementById('drawer-body').scrollTop = 0;
+  document.documentElement.classList.add('drawer-open');
+  document.getElementById('drawer-close').focus({preventScroll:true});
+}
+function closePartner(){
+  if(!document.documentElement.classList.contains('drawer-open')) return;
+  document.documentElement.classList.remove('drawer-open');
+  if(__lastFocus) __lastFocus.focus({preventScroll:true});
+}
+document.addEventListener('click', (e) => {
+  const more = e.target.closest('.more-btn');
+  if(more){ openPartner(more.closest('.card')); return; }
+  if(e.target.closest('#drawer-close') || e.target.id === 'drawer-overlay') closePartner();
+});
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closePartner(); });
+
+// Mobiel: tik naast de open categorielijst sluit alleen de lijst, en opent niet ook nog een kaart eronder
+document.addEventListener('click', (e) => {
+  const dd = document.getElementById('compact-dropdown');
+  if(dd && dd.classList.contains('open') && !e.target.closest('.compact-dropdown-wrap')){
+    dd.classList.remove('open'); e.stopPropagation(); e.preventDefault();
+  }
+}, true);
+
+// ---------- Aanmeldformulier ----------
+// Vul hier de web-app-URL van het script in "Partnerships - Registraties" in (eindigt op /exec).
+// Leeg = voorbeeldmodus: het formulier werkt, maar aanmeldingen worden NIET opgeslagen (met melding in het formulier).
+const REGISTRATION_URL = SHEET_URL;
+
+let __regPartner = '';
+function openRegistration(partnerName){
+  __regPartner = partnerName;
+  const f = document.getElementById('reg-form');
+  f.reset();
+  document.getElementById('reg-partner').textContent = partnerName;
+  document.getElementById('reg-error').textContent = '';
+  document.getElementById('reg-preview').hidden = !!REGISTRATION_URL;
+  document.getElementById('reg-preview-2').hidden = !!REGISTRATION_URL;
+  document.getElementById('reg-overlay').classList.remove('done');
+  document.getElementById('reg-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('reg-naam').focus(), 50);
+}
+function closeRegistration(){ document.getElementById('reg-overlay').classList.remove('open'); }
+
+document.addEventListener('click', (e) => {
+  const cta = e.target.closest('.cta-btn');
+  if(cta && !cta.closest('#reg-form')){
+    const name = cta.dataset.partner || (cta.closest('.card') && cta.closest('.card').querySelector('.card-name').textContent) || document.getElementById('drawer-title')?.textContent || '';
+    openRegistration(name);
+    return;
+  }
+  if(e.target.id === 'reg-overlay' || e.target.closest('#reg-close') || e.target.closest('#reg-done')) closeRegistration();
+});
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeRegistration(); });
+
+document.getElementById('reg-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = document.getElementById('reg-submit'), err = document.getElementById('reg-error');
+  const tel = f.telefoon.value.replace(/[\s\-().]/g,'');
+  f.telefoon.setCustomValidity(/^\+?\d{9,15}$/.test(tel) ? '' : t('Vul een geldig telefoonnummer in, met landcode (bijv. +31 6 12345678).'));
+  if(!f.reportValidity()) return;
+  const data = {
+    naam: f.naam.value, email: f.email.value, telefoon: f.telefoon.value,
+    type: f.type.value, vragen: f.vragen.value, partners: __regPartner, website: f.website.value
+  };
+  btn.disabled = true; btn.textContent = t('Versturen…'); err.textContent = '';
+  try{
+    if(!REGISTRATION_URL){ await new Promise(r => setTimeout(r, 500)); document.getElementById('reg-overlay').classList.add('done'); return; }
+    // text/plain voorkomt een CORS-preflight naar Google Apps Script
+    const r = await fetch(REGISTRATION_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data)});
+    const res = await r.json().catch(() => ({ok: r.ok}));
+    if(!res.ok) throw new Error(res.error || 'Versturen mislukt');
+    document.getElementById('reg-overlay').classList.add('done');
+  }catch(ex){
+    err.textContent = t('Versturen lukte niet. Probeer het opnieuw of neem contact op met je accountmanager.');
+  }finally{
+    btn.disabled = false; btn.textContent = t('Aanmelding versturen');
+  }
+});
+
+// ---------- Meescrollen: laat zien in welke categorie je zit (alleen bij "Alle categorieën") ----------
+let __spyTick = false;
+function __spy(){
+  __spyTick = false;
+  let current = '';
+  if(activeCat === 'all'){
+    let line = window.innerWidth > 960 ? 140 : 160;
+    // Richting het einde van de pagina schuift de lijn mee omlaag, zodat ook de laatste categorie aan de beurt komt
+    const remaining = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+    if(remaining < window.innerHeight) line += (window.innerHeight * 0.6 - line) * Math.max(0, 1 - remaining / window.innerHeight);
+    document.querySelectorAll('#results .cat-block[data-cat]').forEach(b => {
+      if(b.getBoundingClientRect().top <= line) current = b.dataset.cat;
+    });
+    // Onderaan de pagina kan het laatste blok de lijn niet halen: dan telt het laatste blok dat in beeld is
+    if(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4){
+      const blocks = [...document.querySelectorAll('#results .cat-block[data-cat]')];
+      const last = blocks.filter(b => b.getBoundingClientRect().top < window.innerHeight * 0.6).pop();
+      if(last) current = last.dataset.cat;
+    }
+    const res = document.getElementById('results').getBoundingClientRect();
+    if(res.bottom < 120) current = '';
+  }
+  document.querySelectorAll('#filters .chip[data-cat]').forEach(c => c.classList.toggle('in-view', c.dataset.cat === current));
+  const btn = document.querySelector('#compact-all-btn .val');
+  if(btn && activeCat === 'all') btn.textContent = current ? t('Alle') + ' · ' + t(CATEGORY_LABELS[current]||current) : t('Alle categorieën');
+}
+window.addEventListener('scroll', () => { if(!__spyTick){ __spyTick = true; requestAnimationFrame(__spy); } }, {passive:true});
+window.addEventListener('resize', () => requestAnimationFrame(__spy));
+
+// ---------- Taal: Nederlands / Engels ----------
+// Kies via ?lang=en in de link of met de knop rechtsboven. Partnerteksten komen uit de EN-kolommen in de sheet; zonder vertaling blijft de NL-tekst staan.
+const LANG = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if(q === 'en' || q === 'nl'){ try{ localStorage.setItem('po-lang', q); }catch(e){} return q; }
+  try{ return localStorage.getItem('po-lang') === 'en' ? 'en' : 'nl'; }catch(e){ return 'nl'; }
+})();
+const EN = {
+  'Overzicht':'Overview','Eén netwerk. Elke oplossing.':'One network. Every solution.','Sneller opschalen.':'Scale faster.',
+  'Kies wat bij je past, wij regelen de rest.':'Pick what fits you, we handle the rest.','Categorieën':'Categories','Categorie':'Category',
+  'Zo werkt het':'How it works','Klik op':'Click','Klik op Neem contact op':'Click Get in touch','Neem contact op':'Get in touch','Deel de info':'Share the details',
+  'Wij maken een groepsapp of sturen de referral-link':'We set up a group chat or send you the referral link','Jij schaalt op':'You scale up',
+  'Dedicated accountmanager':'Dedicated account manager','Alles wordt voor je opgepakt.':'We take care of everything.',
+  'Via ons altijd een betere deal.':'Always a better deal through us.','Eén aanspreekpunt':'One point of contact','Snel live.':'Up and running fast.',
+  'Terug naar dashboard':'Back to dashboard','Interesse in meer diensten?':'Interested in more services?',
+  'Alle categorieën':'All categories','Alle':'All','Referralpartners':'Referral partners',
+  'Marketing — E-mail':'Marketing — Email','Retourservice / Fulfilment':'Returns / Fulfilment','Businesscoaches':'Business coaches',
+  'Omzet & Upsells (AOV, LTV)':'Revenue & Upsells (AOV, LTV)','Shopify & Automatisering':'Shopify & Automation','Risico & Bescherming':'Risk & Protection','Overig':'Other',
+  'Meer omzet uit bestaande bezoekers en klanten: verlaten winkelwagens, upsells, coaching, hogere orderwaarde (AOV) en klantwaarde (LTV).':'More revenue from existing visitors and customers: abandoned carts, upsells, coaching, higher order value (AOV) and customer value (LTV).',
+  'Betere data en inzicht: tracking, winst per product en advertentieprestaties.':'Better data and insight: tracking, profit per product and ad performance.',
+  'Shopify-store bouwen of verbeteren, producten uploaden en processen automatiseren.':'Build or improve your Shopify store, upload products and automate processes.',
+  'Chargebacks, disputes, fraude en veiligheid van accounts en betalingen.':'Chargebacks, disputes, fraud and the security of accounts and payments.',
+  'Tools om je team en personeel te sturen: urenregistratie, productiviteit en planning.':'Tools to manage your team and staff: time tracking, productivity and planning.',
+  'Nieuw':'New','SP-deal':'SP deal','SP partnerpagina ↗':'SP partner page ↗','Meer info ↗':'More info ↗',
+  'Nieuwe partner in ons netwerk':'New partner in our network','Meer informatie volgt binnenkort. Neem contact op voor de mogelijkheden.':'More information coming soon. Get in touch to explore the options.',
+  'Wat doet deze partner':'What this partner does','Voordelen':'Benefits',"USP's":'USPs','klik voor meer info':'click for more info',
+  'Meer vragen? Bericht je account manager of het support team!':'More questions? Message your account manager or the support team!',
+  'Aanmelden':'Sign up','Voorbeeldversie: aanmeldingen worden nog niet opgeslagen.':'Preview version: sign-ups are not saved yet.',
+  'Voor':'For','. De Partner Manager neemt contact met je op en brengt je in contact met de partner.':'. The Partner Manager will contact you and connect you with the partner.',
+  'Naam':'Name','Telefoonnummer':'Phone number','Met landcode. Hierop maken we de groepsapp.':'Include your country code. We use it to set up the group chat.',
+  'E-mail':'Email','(optioneel)':'(optional)','Type klant':'Customer type','Klant bij Service Points':'Service Points customer','Klant bij SP Lite':'SP Lite customer','Nog geen klant':'Not a customer yet',
+  'Vragen':'Questions','Waar kan de partner je mee helpen?':'What can the partner help you with?','Aanmelding versturen':'Send','Versturen…':'Sending…',
+  'Bedankt voor je aanmelding':'Thanks for signing up','De Partner Manager neemt zo snel mogelijk contact met je op en maakt een groepsapp met jou en de partner.':'The Partner Manager will contact you as soon as possible and set up a group chat with you and the partner.',
+  'Voorbeeldversie: deze aanmelding is niet opgeslagen.':'Preview version: this sign-up was not saved.','Sluiten':'Close',
+  'Versturen lukte niet. Probeer het opnieuw of neem contact op met je accountmanager.':'Sending failed. Please try again or contact your account manager.',
+  'Vul een geldig telefoonnummer in, met landcode (bijv. +31 6 12345678).':'Enter a valid phone number with country code (e.g. +31 6 12345678).',
+  'Niet alle partners staan vermeld.':'Not all partners are listed.',
+  'Wil je een andere partner of heb je interesse in meer diensten? Neem dan contact op met je accountmanager of met het supportteam.':'Looking for another partner or interested in more services? Contact your account manager or the support team.',
+  'Versie-informatie':'Version info','Deze versie staat online sinds':'This version has been live since','15 oktober 2026':'15 October 2026',
+  'Service Points · Partner overzicht':'Service Points · Partner overview','Versie':'Version',
+  'Geen partners gevonden voor deze zoekopdracht.':'No partners found.','De partners konden nu niet geladen worden. Probeer het later opnieuw.':'The partners could not be loaded right now. Please try again later.','Partners laden…':'Loading partners…','Naar boven':'To top'
+};
+function t(s){ return LANG === 'en' && EN[s] ? EN[s] : s; }
+
+// Partnervelden: EN-kolom uit de sheet als die gevuld is
+function applyLanguage(){
+  if(LANG !== 'en') return;
+  Object.keys(DATA).forEach(cat => DATA[cat].forEach(p => {
+    ['service','when','benefits','usps','deal','what','ben'].forEach(f => { if(p[f + '_en']) p[f] = p[f + '_en']; });
+  }));
+}
+applyLanguage();
+
+// Vaste teksten vertalen (ook alles wat later op de pagina verschijnt)
+function translateNode(root){
+  if(LANG !== 'en') return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const raw = n.nodeValue, key = raw.trim();
+    if(!key) return;
+    if(EN[key]) n.nodeValue = raw.replace(key, EN[key]);
+    else if(/^Alle · /.test(key)) n.nodeValue = raw.replace(key, 'All · ' + (EN[key.slice(7)] || key.slice(7)));
+  });
+  (root.querySelectorAll ? root.querySelectorAll('[placeholder],[aria-label],[title]') : []).forEach(el => {
+    ['placeholder','aria-label','title'].forEach(a => { const v = el.getAttribute(a); if(v && EN[v]) el.setAttribute(a, EN[v]); });
+  });
+}
+if(LANG === 'en'){
+  document.documentElement.lang = 'en';
+  document.title = 'Service Points — Partner Overview';
+  new MutationObserver(ms => ms.forEach(m => {
+    if(m.type === 'characterData') translateNode(m.target.parentNode || document.body);
+    m.addedNodes.forEach(n => translateNode(n.nodeType === 3 ? n.parentNode : n));
+  })).observe(document.body, {childList:true, subtree:true, characterData:true});
+}
+document.addEventListener('DOMContentLoaded', () => translateNode(document.body));
+setTimeout(() => translateNode(document.body), 0);
+
+// Taalknop
+(function(){
+  const btn = document.getElementById('lang-btn');
+  if(!btn) return;
+  btn.textContent = LANG === 'en' ? 'NL' : 'EN';
+  btn.setAttribute('aria-label', LANG === 'en' ? 'Nederlands' : 'English');
+  btn.addEventListener('click', () => {
+    const u = new URL(location.href); u.searchParams.set('lang', LANG === 'en' ? 'nl' : 'en'); location.href = u.toString();
+  });
+})();
+
+let __lastSel = null;
+function render(){
+  const sel = activeCat + '|' + activeSub;
+  const changed = __lastSel !== null && __lastSel !== sel;
+  __lastSel = sel;
+  renderInner();
+  __spy();
+  // Na een categoriewissel: altijd naar het begin van de resultaten, zodat je direct ziet wat je gekozen hebt
+  if(changed){
+    const top = document.querySelector('.layout').getBoundingClientRect().top + window.scrollY;
+    if(Math.abs(window.scrollY - top) > 4) window.scrollTo({top, behavior: 'smooth'});
+  }
+}
+function renderInner(){
+  buildFilters();
+  buildCompactFilters();
+  const results = document.getElementById('results');
+  results.innerHTML = "";
+  const q = query.trim().toLowerCase();
+  let anyShown = false;
+
+  if(activeCat === REFERRAL_KEY){
+    const matched = allReferralPartners().filter(({p}) => partnerMatches(p, q));
+    if(matched.length){
+      anyShown = true;
+      const block = document.createElement('div');
+      block.className = 'cat-block';
+      block.innerHTML = `
+        <div class="cat-title"><span class="dot"></span>${REFERRAL_LABEL}<span class="n">${matched.length} partner${matched.length===1?'':'s'}</span></div>
+        <div class="grid">${matched.map(({p,cat}) => card(p, cat)).join("")}</div>
+      `;
+      results.appendChild(block);
+    }
+  } else {
+    const cats = activeCat === 'all' ? CATEGORY_ORDER : [activeCat];
+    cats.forEach(cat => {
+      if(!DATA[cat] || !DATA[cat].length) return;
+      const matched = DATA[cat].filter(p => partnerMatches(p, q) && !(activeSub && activeCat===cat && p.sub !== activeSub));
+      if(!matched.length) return;
+      anyShown = true;
+      const block = document.createElement('div');
+      block.className = 'cat-block'; block.dataset.cat = cat;
+      block.innerHTML = `
+        <div class="cat-title"><span class="dot"></span>${esc(CATEGORY_LABELS[cat]||cat)}<span class="n">${matched.length} partner${matched.length===1?'':'s'}</span></div>
+        ${groupedGrid(matched, cat)}
+      `;
+      results.appendChild(block);
+    });
+  }
+
+  document.getElementById('empty').style.display = anyShown ? 'none' : 'block';
+
+  // attach click handlers for expand
+  results.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('click', (e) => {
+      if(e.target.closest('a, button')) return;
+      openPartner(c);
+    });
+  });
+}
+
+const interestOverlay = document.getElementById('interest-overlay');
+document.getElementById('interest-btn').addEventListener('click', () => interestOverlay.classList.add('open'));
+document.getElementById('interest-close').addEventListener('click', () => interestOverlay.classList.remove('open'));
+interestOverlay.addEventListener('click', (e) => { if(e.target === interestOverlay) interestOverlay.classList.remove('open'); });
+
+function goHome(){
+  interestOverlay.classList.remove('open');
+  if(typeof closeAskAnswer === 'function') closeAskAnswer();
+  const vOverlay = document.getElementById('version-overlay');
+  if(vOverlay) vOverlay.classList.remove('open');
+  activeCat = 'all';
+  activeSub = '';
+  query = '';
+  const askInput = document.getElementById('ask-input');
+  if(askInput) askInput.value = '';
+  render();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+// Terug naar het SP-dashboard
+const DASHBOARD_URL = 'https://app.servicepoints.nl';
+document.getElementById('home-btn').addEventListener('click', () => { if(DASHBOARD_URL) window.location.href = DASHBOARD_URL; else goHome(); });
+
+
+
+const versionOverlay = document.getElementById('version-overlay');
+document.getElementById('version-btn')?.addEventListener('click', () => {
+  versionOverlay.classList.add('open');
+});
+document.getElementById('version-close').addEventListener('click', () => {
+  versionOverlay.classList.remove('open');
+});
+versionOverlay.addEventListener('click', (e) => {
+  if(e.target === versionOverlay) versionOverlay.classList.remove('open');
+});
+
+// Eén centrale plek voor de versienaam: hier bijwerken is voldoende, de knoptekst,
+// het versiepaneel en de bug-meldknop lezen dit allemaal automatisch uit.
+const VERSION_NAME = "Rapid 1.1";
+
+function applyVersionName(){
+  const label = document.getElementById('version-name-label');
+  if(label) label.textContent = VERSION_NAME;
+  const modalName = document.getElementById('version-name-modal');
+  if(modalName) modalName.textContent = VERSION_NAME;
+  const footerName = document.getElementById('footer-version-name');
+  if(footerName) footerName.textContent = VERSION_NAME;
+}
+
+const NETWORK_PARTNERS = '80+'; // totale partnernetwerk (de lijst hieronder is een selectie)
+function init(){
+  const total = Object.values(DATA).reduce((a,b)=>a+b.length,0);
+  const catCount = CATEGORY_ORDER.filter(c => DATA[c] && DATA[c].length).length;
+  const stT = document.getElementById('stat-total'); if(stT) stT.textContent = NETWORK_PARTNERS;
+  const stC = document.getElementById('stat-cats'); if(stC) stC.textContent = catCount + '+';
+  const dealCount = Object.values(DATA).reduce((a,v) => a + v.filter(p => hasRealDeal(p.deal)).length, 0);
+  const stD = document.getElementById('stat-deals'); if(stD) stD.textContent = dealCount;
+  applyVersionName();
+  render();
+}
+if(PARTNERS_URL){ document.getElementById('results').innerHTML = '<div class="empty-state">Partners laden…</div>'; loadPartners().finally(() => { init(); applyTexts(); if(__loadFailed && !Object.keys(DATA).length){ const em = document.getElementById('empty'); em.textContent = t('De partners konden nu niet geladen worden. Probeer het later opnieuw.'); em.style.display = 'block'; } }); } else { init(); }
+
+/* ---------- Slimme vraagfunctie (geen AI, client-side betekenismatch) ---------- */
+
+const STOPWORDS = new Set([
+  // Nederlands
+  "de","het","een","en","of","met","voor","van","je","jij","jouw","u","uw","hun","hen","die","dat","deze","dit",
+  "is","zijn","was","waren","ben","bent","op","aan","wil","willen","wilt","heb","hebben","heeft","had","hadden",
+  "ik","we","wij","jullie","kan","kunnen","kun","naar","bij","als","om","niet","geen","wat","waar","hoe","wie",
+  "welke","er","nog","al","dan","dus","maar","ook","dit","in","uit","door","over","tot","zo","te","mijn","onze",
+  "ons","zich","zelf","kom","komen","gaat","ga","gaan","moet","moeten","doe","doen","heel","erg","echt","alle",
+  "elke","ieder","iets","iemand","wordt","worden","werd","werden","toe","af","zonder","tegen","tussen",
+  "zoek","zoekt","zoeken","gezocht","laat","laten","liet","gebruik","gebruikt","gebruiken","krijg","krijgt",
+  "krijgen","gekregen","recept","recepten","filmpje","filmpjes","video","videos",
+  // Engels
+  "the","a","an","and","or","for","of","to","with","your","you","i","have","has","having","is","are","this",
+  "that","these","those","can","could","would","should","will","on","in","at","by","from","about","into","my",
+  "me","we","our","us","it","its","be","been","do","does","did","not","no","so","if","as","but","just"
+]);
+
+// Ondergrens: een score onder dit niveau betekent dat er alleen op toevallige, algemene woorden
+// is gematcht (bv. een woord dat toevallig ook in een heel andere context voorkomt) en dus geen
+// echte inhoudelijke match is. Gekalibreerd op echte test-queries: valse hits scoorden ~6, de
+// zwakste echte match (een partner op eigen naam zoeken) scoorde ~12.
+const MIN_RELEVANCE_SCORE = 10;
+
+// Vereenvoudigde stam-bepaling zodat enkelvoud/meervoud-varianten (NL + EN) als hetzelfde
+// woord tellen, bv. "provider"/"providers", "betaling"/"betalingen", "account"/"accounts".
+function stem(word){
+  if(word.length <= 3) return word;
+  let w = word;
+  if(/(ches|shes|xes|zes|sses)$/.test(w)) w = w.slice(0, -2);
+  else if(w.endsWith('ies') && w.length > 4) w = w.slice(0, -3) + 'y';
+  else if(w.endsWith('en') && w.length > 5) w = w.slice(0, -2);
+  else if(w.endsWith('s') && !w.endsWith('ss') && w.length > 4) w = w.slice(0, -1);
+  if(w.endsWith('e') && w.length > 4) w = w.slice(0, -1);
+  return w;
+}
+
+function tokenize(text){
+  return (text || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // diakritische tekens plat maken
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(w => w.length > 1 && !STOPWORDS.has(w))
+    .map(stem);
+}
+
+// Bouw een doorzoekbare index: per partner de gewogen tekstvelden
+let SEARCH_INDEX = null;
+let TERM_DOC_FREQ = null;
+let TOTAL_DOCS = 0;
+
+function buildSearchIndex(){
+  const entries = [];
+  CATEGORY_ORDER.forEach(cat => {
+    (DATA[cat] || []).forEach((p, i) => {
+      const nameTokens = tokenize(p.name);
+      const serviceTokens = tokenize(p.service);
+      const whenTokens = tokenize(p.when);
+      const benefitTokens = tokenize(p.benefits);
+      const salesTokens = tokenize(p.sales_args);
+      const uspTokens = tokenize(p.usps);
+      const catTokens = tokenize(CATEGORY_LABELS[cat] || cat);
+      const onepagerText = p.onepager
+        ? [...(p.onepager.voorWie||[]), ...(p.onepager.diensten||[])].join(' ')
+        : '';
+      const onepagerTokens = tokenize(onepagerText);
+      // gewicht: naam/dienst/categorie tellen zwaarder mee dan uitleg-tekst
+      const weighted = [];
+      nameTokens.forEach(t => weighted.push([t, 3]));
+      serviceTokens.forEach(t => weighted.push([t, 3]));
+      catTokens.forEach(t => weighted.push([t, 2.5]));
+      whenTokens.forEach(t => weighted.push([t, 2]));
+      uspTokens.forEach(t => weighted.push([t, 1.5]));
+      onepagerTokens.forEach(t => weighted.push([t, 1.5]));
+      benefitTokens.forEach(t => weighted.push([t, 1]));
+      salesTokens.forEach(t => weighted.push([t, 1]));
+
+      const tf = {};
+      weighted.forEach(([t, w]) => { tf[t] = (tf[t] || 0) + w; });
+
+      // idx bewaart de volgorde zoals in de sheet: categorie-volgorde, dan rijvolgorde binnen de categorie
+      entries.push({ partner: p, cat, tf, terms: new Set(Object.keys(tf)), idx: entries.length, catOrder: CATEGORY_ORDER.indexOf(cat), rowOrder: i });
+    });
+  });
+
+  const df = {};
+  entries.forEach(e => {
+    e.terms.forEach(t => { df[t] = (df[t] || 0) + 1; });
+  });
+
+  SEARCH_INDEX = entries;
+  TERM_DOC_FREQ = df;
+  TOTAL_DOCS = entries.length;
+}
+
+function idf(term){
+  const df = TERM_DOC_FREQ[term] || 0;
+  return Math.log((TOTAL_DOCS + 1) / (df + 1)) + 1;
+}
+
+function scoreEntry(entry, queryTokens){
+  let score = 0;
+  const matchedTerms = [];
+  queryTokens.forEach(qt => {
+    if(entry.tf[qt]){
+      score += entry.tf[qt] * idf(qt);
+      matchedTerms.push(qt);
+    } else {
+      // gedeeltelijke (substring) match voor samengestelde woorden, telt minder zwaar
+      for(const t of entry.terms){
+        if(t.length > 3 && (t.includes(qt) || qt.includes(t))){
+          score += 0.5 * idf(t);
+          matchedTerms.push(t);
+          break;
+        }
+      }
+    }
+  });
+  return { score, matchedTerms };
+}
+
+// ---- Synoniemen & jargon (NL + EN), gekoppeld aan categorieën voor precisie ----
+function normalizeForMatch(text){
+  return (text || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const SYNONYM_GROUPS = [
+  { cat: "Payment Provider", triggers: [
+      "payment","payments","betaalprovider","betaalproviders","betaling","betalingen","betaal",
+      "psp","checkout","betaalmethode","betaalmethodes","paymentprovider","payment provider",
+      "high risk","highrisk","hoog risico","chargeback","chargebacks","dispute","disputes",
+      "acquirer","acquiring","transactiekosten","uitbetaling","payout","payouts"
+    ], add: ["payment","provider","betaling","checkout","psp"] },
+  { cat: "Google Marketing", triggers: [
+      "gmc","merchant center","merchantcenter","google merchant center","suspension","suspended",
+      "geschorst","schorsing","afkeuring","afgekeurd","gmc approval","google shopping",
+      "shopping feed","product feed","google ads","adwords","feed"
+    ], add: ["gmc","merchant","center","google","approval","shopping"] },
+  { cat: "Meta Marketing", triggers: [
+      "meta ads","facebook ads","fb ads","ad account","adaccount","ad accounts","adaccounts",
+      "advertentieaccount","advertentieaccounts","agency ad account","instagram ads",
+      "meta account","facebook account","geblokkeerde account","account ban","accountban"
+    ], add: ["meta","ad","account","agency","facebook"] },
+  { cat: "Email Marketing", triggers: [
+      "email","e mail","emailmarketing","klaviyo","nieuwsbrief","flows","flow","emailflow",
+      "mailflow","emailcampagne","mailcampagne","retentie","retention"
+    ], add: ["email","klaviyo","flow","marketing"] },
+  { cat: "Reviews & Reputation", triggers: [
+      "review","reviews","trustpilot","social proof","socialproof","reputatie","reputation",
+      "beoordelingen","sterren","rating"
+    ], add: ["review","trust","reputation","reviews"] },
+  { cat: "Finance & Legal", triggers: [
+      "boekhouding","accountant","accountancy","belasting","belastingen","btw","fiscaal","tax",
+      "jurist","juridisch","advocaat","lawyer","legal","contract","contracten","voorwaarden opstellen",
+      "compliance","gdpr","privacybeleid"
+    ], add: ["finance","legal","accountancy","tax","lawyer"] },
+  { cat: "Customer service", triggers: [
+      "klantenservice","customer service","customerservice","support","cs","klantcontact",
+      "helpdesk","ticket","tickets","zendesk"
+    ], add: ["customer","service","support"] },
+  { cat: "Retourservice/ Fulfilment", triggers: [
+      "fulfilment","fulfillment","logistiek","verzending","retour","retouren","returns","warehouse",
+      "opslag","voorraad","pick pack","fulfilmentproces"
+    ], add: ["fulfilment","retour","logistics","warehouse"] },
+  { cat: "Business coach", triggers: [
+      "coach","coaching","mentor","business coach","persoonlijke ontwikkeling","leiderschap"
+    ], add: ["coach","business","coaching"] },
+  { cat: "E-commerce Tools", triggers: [
+      "tracking","trackbee","sms","smsmarketing","winkelwagen","cart abandon","abandoned cart",
+      "verlaten winkelwagen","vpn","beveiliging","security","ip adres","dashboard","cro",
+      "conversieoptimalisatie","product lister","productpagina","feed tool","dispute management",
+      "pinterest"
+    ], add: ["tools","cro","tracking","dashboard"] },
+];
+
+function expandQueryTokens(question){
+  const normalized = normalizeForMatch(question);
+  const baseTokens = tokenize(question);
+  const extra = new Set();
+  SYNONYM_GROUPS.forEach(g => {
+    if(g.triggers.some(t => normalized.includes(t))){
+      g.add.forEach(t => extra.add(t));
+    }
+  });
+  return [...new Set([...baseTokens, ...extra])];
+}
+
+function firedCategoriesFor(normalized){
+  const cats = new Set();
+  SYNONYM_GROUPS.forEach(g => {
+    if(g.triggers.some(t => normalized.includes(t))) cats.add(g.cat);
+  });
+  return cats;
+}
+
+function smartSearch(question){
+  if(!SEARCH_INDEX) buildSearchIndex();
+  const normalized = normalizeForMatch(question);
+  const expandedTokens = expandQueryTokens(question);
+  if(!expandedTokens.length) return [];
+
+  const firedCats = firedCategoriesFor(normalized);
+
+  // Duidelijk, ondubbelzinnig categorie-signaal (bv. "payment", "GMC"): dan wil de gebruiker
+  // waarschijnlijk het hele overzicht van die categorie zien, niet slechts de 3 best scorende.
+  if(firedCats.size === 1){
+    const cat = [...firedCats][0];
+    const catEntries = SEARCH_INDEX.filter(e => e.cat === cat);
+    if(catEntries.length){
+      return catEntries.slice().sort((a, b) => a.idx - b.idx)
+        .map(entry => ({ entry, score: 1, matchedTerms: [] }));
+    }
+  }
+
+  let results = SEARCH_INDEX.map(entry => {
+    const { score, matchedTerms } = scoreEntry(entry, expandedTokens);
+    return { entry, score, matchedTerms };
+  }).filter(r => r.score > 0);
+
+  if(firedCats.size > 1){
+    // Meerdere categorieën tegelijk geraakt (dubbelzinnige vraag): blijf binnen die categorieën
+    // zodat er geen partners uit compleet andere categorieën tussen de resultaten sluipen.
+    const inCat = results.filter(r => firedCats.has(r.entry.cat));
+    if(inCat.length){
+      results = inCat;
+    } else {
+      results = results.map(r => ({ ...r, score: r.score * 0.3 }));
+    }
+  }
+
+  results.sort((a, b) => b.score - a.score);
+  // Filter zwakke, toevallige matches eruit (bv. een query die niets met partners te maken heeft
+  // maar toevallig één algemeen woord deelt met een partnertekst)
+  results = results.filter(r => r.score >= MIN_RELEVANCE_SCORE);
+  const top = results.slice(0, 3);
+  // Toon de gekozen resultaten in dezelfde volgorde als in de sheet (categorie, dan rij binnen categorie)
+  top.sort((a, b) => a.entry.idx - b.entry.idx);
+  return top;
+}
+
+function renderAskLoading(){
+  const wrap = document.getElementById('ask-answer-wrap');
+  const box = document.getElementById('ask-answer');
+  wrap.style.display = 'block';
+  box.innerHTML = `
+    <div class="ask-answer-head"><button class="ask-close-dot" onclick="closeAskAnswer()" aria-label="Afsluiten" title="Afsluiten"><span class="dot"></span>Afsluiten</button><span class="pulse"></span>Resultaat</div>
+    <div class="ask-answer-text" id="ask-live-text">Bezig met doorzoeken…</div>
+  `;
+  wrap.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function closeAskAnswer(){
+  if(typingInterval) clearInterval(typingInterval);
+  document.getElementById('ask-answer-wrap').style.display = 'none';
+  document.getElementById('results').style.display = '';
+  document.querySelector('.filter-bar').style.display = '';
+  activeCat = 'all';
+  query = '';
+  render();
+}
+window.closeAskAnswer = closeAskAnswer;
+
+// Korte, natuurlijke tekstsamenvatting van de gevonden opties (geen AI — samengesteld uit de partnerdata zelf)
+function fieldSnippet(text, max){
+  if(!text) return '';
+  text = text.trim();
+  if(text.length <= max) return text;
+  return text.slice(0, max).replace(/\s+\S*$/, '') + '…';
+}
+
+// Zet het 'wanneer inzetten'-veld om in een aansluitende bijzin (i.p.v. het veld letterlijk te knippen)
+function toClause(when, maxLen){
+  if(!when) return { text: '', matched: false };
+  let t = when.trim();
+  const m = t.match(/\b(wanneer|als|bij)\b.*/i);
+  const matched = !!m;
+  if(m) t = m[0];
+  t = t.charAt(0).toLowerCase() + t.slice(1);
+  t = t.replace(/[.\s]+$/, '');
+  return { text: fieldSnippet(t, maxLen), matched };
+}
+
+function capitalize(s){
+  if(!s) return s;
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+// Pakt de eerste losse gedachte uit voordelen/USP's als kort pluspunt
+function firstHighlight(text){
+  if(!text) return '';
+  let t = text.trim().replace(/^USP\s*\d+:\s*/i, '');
+  const parts = t.split(/,|\./).map(s => s.trim()).filter(Boolean);
+  const pick = parts[0] || t;
+  return fieldSnippet(pick.charAt(0).toLowerCase() + pick.slice(1), 80);
+}
+
+// Kiest deterministisch (op basis van de naam) een van een paar sjablonen, zodat de tekst
+// per partner natuurlijk varieert zonder dat er een taalmodel aan te pas komt.
+function pickTemplateIndex(name, count){
+  let sum = 0;
+  for(let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+  return sum % count;
+}
+
+// Ruimt "…." en "…," op tot alleen "…" (ontstaat als een afgekapt stuk direct gevolgd wordt door leestekens)
+function cleanupEllipsis(s){
+  return s.replace(/…[.,]+/g, '…');
+}
+
+function synthesizeDescription(p){
+  const combined = toClause(p.when, 100);
+  const alone = toClause(p.when, 130);
+  const highlight = firstHighlight(p.benefits) || firstHighlight(p.usps);
+
+  const templatesContinuation = [
+    (c, h) => `Relevant ${c}. Ze bieden onder meer ${h}.`,
+    (c, h) => `Kan interessant zijn ${c}, met als pluspunt ${h}.`,
+    (c, h) => `Wordt vaak ingezet ${c}. Onder andere ${h} hoort bij hun aanbod.`,
+    (c, h) => `Past goed ${c}; ze onderscheiden zich met ${h}.`,
+  ];
+  const templatesContinuationOnly = [
+    (c) => `Relevant ${c}.`,
+    (c) => `Kan interessant zijn ${c}.`,
+    (c) => `Wordt vaak ingezet ${c}.`,
+  ];
+  const templatesStandalone = [
+    (c, h) => `${capitalize(c)}. Ze bieden onder meer ${h}.`,
+    (c, h) => `${capitalize(c)}. Onder meer bekend om ${h}.`,
+  ];
+  const templatesStandaloneOnly = [
+    (c) => `${capitalize(c)}.`,
+  ];
+  const templatesHighlightOnly = [
+    (h) => `Onder meer bekend om ${h}.`,
+    (h) => `Onderscheidt zich met ${h}.`,
+  ];
+
+  let result = '';
+  if(combined.text && highlight){
+    const templates = combined.matched ? templatesContinuation : templatesStandalone;
+    const t = templates[pickTemplateIndex(p.name, templates.length)];
+    result = t(combined.text, highlight);
+  } else if(alone.text){
+    const templates = alone.matched ? templatesContinuationOnly : templatesStandaloneOnly;
+    const t = templates[pickTemplateIndex(p.name, templates.length)];
+    result = t(alone.text);
+  } else if(highlight){
+    const t = templatesHighlightOnly[pickTemplateIndex(p.name, templatesHighlightOnly.length)];
+    result = t(highlight);
+  }
+  return cleanupEllipsis(result);
+}
+
+function generateSummaryText(results){
+  if(!results.length) return '';
+
+  // Bij een volledige categorie-dump (bv. alle Payment Providers) is een losse tekstregel per
+  // partner te veel; dan volstaat een korte intro, met de kaarten eronder als overzicht.
+  const sameCat = results.every(r => r.entry.cat === results[0].entry.cat);
+  if(sameCat && results.length > 4){
+    const label = CATEGORY_LABELS[results[0].entry.cat] || results[0].entry.cat;
+    return `Dit zijn alle ${results.length} partners binnen ${label}:`;
+  }
+
+  const lines = results.map(r => {
+    const p = r.entry.partner;
+    const dealOk = hasRealDeal(p.deal);
+    const dealPart = dealOk ? ` · SP-deal: ${fieldSnippet(p.deal, 60).replace(/[.\s]+$/, '')}` : '';
+    const servicePart = p.service ? ` — ${p.service}` : '';
+    const description = synthesizeDescription(p);
+    const whyPart = description ? `\n   ${description}` : '';
+    return `• ${p.name}${servicePart}${dealPart}${whyPart}`;
+  });
+  return 'Mogelijk relevant:\n' + lines.join('\n');
+}
+
+let typingInterval = null;
+
+function typewriterReveal(el, fullText){
+  if(typingInterval) clearInterval(typingInterval);
+  el.textContent = '';
+  let i = 0;
+  const chunk = 3;
+  typingInterval = setInterval(() => {
+    i += chunk;
+    el.textContent = fullText.slice(0, i);
+    if(i >= fullText.length){
+      clearInterval(typingInterval);
+      typingInterval = null;
+    }
+  }, 14);
+}
+
+const FOOTBALL_TRIGGERS = [
+  "voetbal","football","soccer","eredivisie","kampioenschap voetbal","ajax","psv","feyenoord",
+  "roda jc","fc utrecht","az alkmaar","voetbalclub","voetbalwedstrijd","wedstrijd voetbal",
+  "keeper","scheidsrechter","penalty","champions league","europa league","ek voetbal","wk voetbal",
+  "voetballer","voetballen","doelpunt","hattrick","transfermarkt","topscorer"
+];
+
+function isFootballQuery(normalized){
+  return FOOTBALL_TRIGGERS.some(t => normalized.includes(t));
+}
+
+function handleAsk(question){
+  const q = question.trim();
+  if(!q) return;
+
+  renderAskLoading();
+
+  if(isFootballQuery(normalizeForMatch(q))){
+    const box = document.getElementById('ask-answer');
+    box.innerHTML = `
+      <div class="ask-answer-head"><button class="ask-close-dot" onclick="closeAskAnswer()" aria-label="Afsluiten" title="Afsluiten"><span class="dot"></span>Afsluiten</button><span class="pulse"></span>Resultaat</div>
+      <div class="ask-answer-text" id="ask-live-text"></div>
+    `;
+    typewriterReveal(
+      document.getElementById('ask-live-text'),
+      '⚽ Voetbal zit helaas niet in dit overzicht. Wat ik wél met zekerheid kan zeggen: Roda JC is de mooiste club van het land.'
+    );
+    document.getElementById('results').style.display = 'none';
+    document.querySelector('.filter-bar').style.display = 'none';
+    document.getElementById('empty').style.display = 'none';
+    return;
+  }
+
+  const results = smartSearch(q);
+  const box = document.getElementById('ask-answer');
+
+  if(!results.length){
+    box.innerHTML = `
+      <div class="ask-answer-head"><button class="ask-close-dot" onclick="closeAskAnswer()" aria-label="Afsluiten" title="Afsluiten"><span class="dot"></span>Afsluiten</button><span class="pulse"></span>Resultaat</div>
+      <div class="ask-answer-text" id="ask-live-text"></div>
+    `;
+    typewriterReveal(
+      document.getElementById('ask-live-text'),
+      'Geen duidelijke match gevonden voor deze vraag. Probeer een paar kernwoorden, zoals de categorie of het probleem in het kort (bijv. "Google Ads geblokkeerd" of "klantenservice uitbesteden").'
+    );
+    document.getElementById('results').style.display = 'none';
+    document.querySelector('.filter-bar').style.display = 'none';
+    document.getElementById('empty').style.display = 'none';
+    return;
+  }
+
+  const summary = generateSummaryText(results);
+
+  box.innerHTML = `
+    <div class="ask-answer-head"><button class="ask-close-dot" onclick="closeAskAnswer()" aria-label="Afsluiten" title="Afsluiten"><span class="dot"></span>Afsluiten</button><span class="pulse"></span>Resultaat</div>
+    <div class="ask-answer-text" id="ask-live-text"></div>
+    <div class="grid" style="margin-top:16px;">${results.map(r => card(r.entry.partner, r.entry.cat)).join("")}</div>
+  `;
+  typewriterReveal(document.getElementById('ask-live-text'), summary);
+
+  box.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('click', (e) => {
+      if(e.target.closest('a, button')) return;
+      openPartner(c);
+    });
+  });
+
+  document.getElementById('results').style.display = 'none';
+  document.querySelector('.filter-bar').style.display = 'none';
+  document.getElementById('empty').style.display = 'none';
+}
+
+const askFormEl = document.getElementById('ask-form');
+if(askFormEl) askFormEl.addEventListener('submit', (e) => {
+  e.preventDefault();
+  handleAsk(document.getElementById('ask-input').value);
+});
+
+
+</script>
+</body>
+</html>
