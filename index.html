@@ -834,12 +834,13 @@ async function fetchPartnersText(){
 
 // Eerst direct tonen wat we hebben (browsercache), daarna bijwerken met de sheet
 async function loadPartners(onReady){
+  await null;   // eerst de rest van het script laten laden
   const cached = readPartnersCache();
   let shown = false;
-  if(cached){ try{ applyPayload(JSON.parse(cached)); onReady(); shown = true; }catch(e){} }
+  if(cached){ try{ applyPayload(JSON.parse(cached)); onReady(); shown = true; }catch(e){ console.warn('Browsercache niet bruikbaar:', e); } }
   const txt = await fetchPartnersText();
   if(txt === null){ __loadFailed = true; if(!shown) onReady(); return; }
-  if(txt !== cached){
+  if(txt !== cached || !shown){
     try{ applyPayload(JSON.parse(txt)); writePartnersCache(txt); onReady(); }
     catch(e){ __loadFailed = true; if(!shown) onReady(); }
   }
@@ -1036,7 +1037,10 @@ window.addEventListener('resize', () => requestAnimationFrame(__spy));
 const LANG = (() => {
   const q = new URLSearchParams(location.search).get('lang');
   if(q === 'en' || q === 'nl'){ try{ localStorage.setItem('po-lang', q); }catch(e){} return q; }
-  try{ return localStorage.getItem('po-lang') === 'en' ? 'en' : 'nl'; }catch(e){ return 'nl'; }
+  // Eigen keuze (EN/NL-knop) gaat voor; anders de taal van de browser: Nederlands (ook België) → NL, al het andere → Engels
+  try{ const k = localStorage.getItem('po-lang'); if(k === 'en' || k === 'nl') return k; }catch(e){}
+  const talen = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'nl']);
+  return /^nl\b/i.test(String(talen[0] || 'nl')) ? 'nl' : 'en';
 })();
 const EN = {
   'De juiste partners. Exclusieve deals.':'The right partners. Exclusive deals.',
@@ -1093,7 +1097,7 @@ applyLanguage();
 
 // Vaste teksten vertalen (ook alles wat later op de pagina verschijnt)
 function translateNode(root){
-  if(LANG !== 'en') return;
+  if(LANG !== 'en' || !root || !root.nodeType) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = []; while(w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n => {
