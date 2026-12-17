@@ -329,6 +329,9 @@ html.drawer-open .drawer{transform:none}
 }
 
 </style>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<style>.texts-pending [data-t]{visibility:hidden}</style>
+<script>document.documentElement.classList.add('texts-pending');setTimeout(function(){document.documentElement.classList.remove('texts-pending')},13000);</script>
 </head>
 <body>
 
@@ -349,16 +352,16 @@ html.drawer-open .drawer{transform:none}
     <div class="hero-grid">
       <div>
         <h1><span data-t="titel">Partner</span> <span class="accent" data-t="titel_accent">Overzicht</span></h1>
-        <p class="hook"><span data-t="slogan">Eén netwerk. Elke oplossing.</span> <span class="accent" data-t="slogan_accent">Sneller opschalen.</span></p>
-        <p class="lead" data-t="intro">Kies wat bij je past, wij regelen de rest.</p>
-        <dl class="stats"><div><dt data-t="aantal_partners_label">Partners</dt><dd id="stat-total" data-t="aantal_partners">80+</dd></div><div><dt>Categorieën</dt><dd id="stat-cats">10+</dd></div></dl>
+        <p class="hook"><span data-t="slogan">De juiste partners. Exclusieve deals.</span> <span class="accent" data-t="slogan_accent">Sneller opschalen.</span></p>
+        <p class="lead" data-t="intro">Bespaar jezelf maanden zoeken, vergelijken en testen. Ontdek zorgvuldig geselecteerde partners en profiteer van exclusieve Service Points deals.</p>
+        <dl class="stats"><div><dt data-t="aantal_partners_label">Partners</dt><dd id="stat-total" data-t="aantal_partners">90+</dd></div><div><dt>Categorieën</dt><dd id="stat-cats">10+</dd></div></dl>
       </div>
-      <div class="how"><h2 data-t="stappen_titel">Zo werkt het</h2><ol><li><span data-t="stap_1">Klik op <em>Neem contact op</em></span></li><li><span data-t="stap_2">Deel de info</span></li><li><span data-t="stap_3">Wij maken een groepsapp of sturen de referral-link</span></li><li><span data-t="stap_4">Jij schaalt op</span></li></ol></div>
+      <div class="how"><h2 data-t="stappen_titel">Zo werkt het</h2><ol><li><span data-t="stap_1">Bekijk onze partners en exclusieve voordelen.</span></li><li><span data-t="stap_2">Kies de oplossing die aansluit bij jouw behoeften.</span></li><li><span data-t="stap_3">Wij brengen je direct in contact met de juiste partner.</span></li><li><span data-t="stap_4">Profiteer van de voordelen en schaal je business verder op.</span></li></ol></div>
     </div>
     <ul class="usps">
-      <li><b data-t="punt_1_titel">Dedicated accountmanager</b><span data-t="punt_1_tekst">Alles wordt voor je opgepakt.</span></li>
-      <li><b data-t="punt_2_titel">Referral partners</b><span data-t="punt_2_tekst">Via ons altijd een betere deal.</span></li>
-      <li><b data-t="punt_3_titel">Eén aanspreekpunt</b><span data-t="punt_3_tekst">Snel live.</span></li>
+      <li><b data-t="punt_1_titel">Exclusieve partnerdeals</b><span data-t="punt_1_tekst">Speciale tarieven, kortingen en extra voordelen.</span></li>
+      <li><b data-t="punt_2_titel">Specialisten in ecommerce</b><span data-t="punt_2_tekst">Expertise die aansluit bij jouw business.</span></li>
+      <li><b data-t="punt_3_titel">Directe toegang</b><span data-t="punt_3_tekst">Rechtstreeks in contact met de juiste partner.</span></li>
     </ul>
   </div>
 </section>
@@ -793,28 +796,52 @@ function applyTexts(){
     if(v) document.querySelectorAll('[data-t="' + k + '"]').forEach(el => { el.textContent = v; });
   });
 }
-async function loadPartners(){
+// Zet een antwoord van het script ({partners, teksten, teksten_en}) om naar DATA
+function applyPayload(res){
+  const fresh = res && res.partners ? res.partners : res;
+  if(!fresh || typeof fresh !== 'object' || Array.isArray(fresh)) throw new Error('onverwachte data');
+  if(res && res.teksten) __TEKSTEN = res.teksten;
+  if(res && res.teksten_en && LANG === 'en') __TEKSTEN = Object.assign({}, __TEKSTEN, Object.fromEntries(Object.entries(res.teksten_en).filter(([k,v]) => String(v).trim())));
+  DATA = fresh;
+  normalizeData();
+  applyVisibility();
+  applyLanguage();
+  CATEGORY_ORDER = Object.keys(DATA);   // volgorde van de categorieën = volgorde in de sheet
+  SEARCH_INDEX = null;
+}
+
+// Laatst geladen partners staan in de browser, zodat een volgend bezoek direct toont
+const PARTNERS_CACHE_KEY = 'sp_partners_cache_v1';
+function readPartnersCache(){ try{ return localStorage.getItem(PARTNERS_CACHE_KEY); }catch(e){ return null; } }
+function writePartnersCache(txt){ try{ localStorage.setItem(PARTNERS_CACHE_KEY, txt); }catch(e){} }
+
+// Haalt de verse data op. Geeft de tekst terug, of null bij een fout.
+async function fetchPartnersText(){
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
+  const timer = setTimeout(() => ctrl.abort(), 12000);
   try{
     const r = await fetch(PARTNERS_URL, {signal: ctrl.signal});
-    const res = await r.json();
-    // Nieuw formaat: {partners, teksten}; oud formaat: alleen de partners
-    const fresh = res && res.partners ? res.partners : res;
-    if(res && res.teksten) __TEKSTEN = res.teksten;
-    if(res && res.teksten_en && LANG === 'en') __TEKSTEN = Object.assign({}, __TEKSTEN, Object.fromEntries(Object.entries(res.teksten_en).filter(([k,v]) => String(v).trim())));
-    if(!fresh || typeof fresh !== 'object' || Array.isArray(fresh)) throw new Error('onverwachte data');
-    DATA = fresh;
-    normalizeData();
-    applyVisibility();
-    applyLanguage();
-    CATEGORY_ORDER = Object.keys(DATA);   // volgorde van de categorieën = volgorde in de sheet
-    SEARCH_INDEX = null;
+    const txt = await r.text();
+    JSON.parse(txt);
+    return txt;
   }catch(e){
-    __loadFailed = true;
     console.warn('Partnerdata uit de sheet niet geladen:', e);
+    return null;
   }finally{
     clearTimeout(timer);
+  }
+}
+
+// Eerst direct tonen wat we hebben (browsercache), daarna bijwerken met de sheet
+async function loadPartners(onReady){
+  const cached = readPartnersCache();
+  let shown = false;
+  if(cached){ try{ applyPayload(JSON.parse(cached)); onReady(); shown = true; }catch(e){} }
+  const txt = await fetchPartnersText();
+  if(txt === null){ __loadFailed = true; if(!shown) onReady(); return; }
+  if(txt !== cached){
+    try{ applyPayload(JSON.parse(txt)); writePartnersCache(txt); onReady(); }
+    catch(e){ __loadFailed = true; if(!shown) onReady(); }
   }
 }
 
@@ -1012,6 +1039,13 @@ const LANG = (() => {
   try{ return localStorage.getItem('po-lang') === 'en' ? 'en' : 'nl'; }catch(e){ return 'nl'; }
 })();
 const EN = {
+  'De juiste partners. Exclusieve deals.':'The right partners. Exclusive deals.',
+  'Bespaar jezelf maanden zoeken, vergelijken en testen. Ontdek zorgvuldig geselecteerde partners en profiteer van exclusieve Service Points deals.':'Save months of searching, comparing and testing. Discover our carefully selected partners and benefit from exclusive Service Points deals.',
+  'Bekijk onze partners en exclusieve voordelen.':'Explore our partners and exclusive benefits.','Kies de oplossing die aansluit bij jouw behoeften.':'Choose the solution that best fits your needs.',
+  'Wij brengen je direct in contact met de juiste partner.':'We connect you directly with the right partner.','Profiteer van de voordelen en schaal je business verder op.':'Unlock exclusive benefits and accelerate your business growth.',
+  'Exclusieve partnerdeals':'Exclusive partner deals','Speciale tarieven, kortingen en extra voordelen.':'Special rates, discounts and extra benefits.',
+  'Specialisten in ecommerce':'Ecommerce specialists','Expertise die aansluit bij jouw business.':'Expertise that fits your business.',
+  'Directe toegang':'Direct access','Rechtstreeks in contact met de juiste partner.':'Connect directly with the right partner.',
   'Overzicht':'Overview','Eén netwerk. Elke oplossing.':'One network. Every solution.','Sneller opschalen.':'Scale faster.',
   'Kies wat bij je past, wij regelen de rest.':'Pick what fits you, we handle the rest.','Categorieën':'Categories','Categorie':'Category',
   'Zo werkt het':'How it works','Klik op':'Click','Klik op Neem contact op':'Click Get in touch','Neem contact op':'Get in touch','Deel de info':'Share the details',
@@ -1220,7 +1254,7 @@ function init(){
   applyVersionName();
   render();
 }
-if(PARTNERS_URL){ document.getElementById('results').innerHTML = '<div class="empty-state">Partners laden…</div>'; loadPartners().finally(() => { init(); applyTexts(); if(__loadFailed && !Object.keys(DATA).length){ const em = document.getElementById('empty'); em.textContent = t('De partners konden nu niet geladen worden. Probeer het later opnieuw.'); em.style.display = 'block'; } else if(!Object.keys(DATA).length){ const em = document.getElementById('empty'); em.textContent = t('Binnenkort vind je hier al onze partners.'); em.style.display = 'block'; } }); } else { init(); }
+if(PARTNERS_URL){ document.getElementById('results').innerHTML = '<div class="empty-state">Partners laden…</div>'; loadPartners(() => { init(); applyTexts(); document.documentElement.classList.remove('texts-pending'); document.getElementById('empty').style.display = 'none'; if(__loadFailed && !Object.keys(DATA).length){ const em = document.getElementById('empty'); em.textContent = t('De partners konden nu niet geladen worden. Probeer het later opnieuw.'); em.style.display = 'block'; } else if(!Object.keys(DATA).length){ const em = document.getElementById('empty'); em.textContent = t('Binnenkort vind je hier al onze partners.'); em.style.display = 'block'; } }); } else { init(); }
 
 /* ---------- Slimme vraagfunctie (geen AI, client-side betekenismatch) ---------- */
 
