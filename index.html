@@ -1035,8 +1035,9 @@ window.addEventListener('resize', () => requestAnimationFrame(__spy));
 // ---------- Taal: Nederlands / Engels ----------
 // Kies via ?lang=en in de link of met de knop rechtsboven. Partnerteksten komen uit de EN-kolommen in de sheet; zonder vertaling blijft de NL-tekst staan.
 const LANG = (() => {
-  const q = new URLSearchParams(location.search).get('lang');
-  if(q === 'en' || q === 'nl'){ try{ localStorage.setItem('po-lang', q); }catch(e){} return q; }
+  // ?lang= komt mee vanuit het platform (taal van de gebruiker): nl → Nederlands, elke andere taal (en, de, fr…) → Engels
+  const q = String(new URLSearchParams(location.search).get('lang') || '').toLowerCase().slice(0, 2);
+  if(q){ const l = q === 'nl' ? 'nl' : 'en'; try{ localStorage.setItem('po-lang', l); }catch(e){} return l; }
   // Eigen keuze (EN/NL-knop) gaat voor; anders de taal van de browser: Nederlands (ook België) → NL, al het andere → Engels
   try{ const k = localStorage.getItem('po-lang'); if(k === 'en' || k === 'nl') return k; }catch(e){}
   const talen = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'nl']);
