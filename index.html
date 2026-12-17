@@ -825,7 +825,8 @@ const __CHEV = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 function partnerLinks(p){
   const links = [];
-  if(p.sp_page) links.push(`<a class="link-btn primary" href="${cleanUrl(p.sp_page)}" target="_blank" rel="noopener">SP partnerpagina ↗</a>`);
+  // Alleen echte Service Points-pagina's; directe partnerlinks tonen we niet (affiliate-afspraken)
+  if(p.sp_page && /^https?:\/\/([a-z0-9-]+\.)*servicepoints\.(eu|nl|com)\//i.test(String(p.sp_page).trim())) links.push(`<a class="link-btn primary" href="${cleanUrl(p.sp_page)}" target="_blank" rel="noopener">SP partnerpagina ↗</a>`);
   // Bewust geen directe website-link: klanten gaan via SP (contactformulier of SP-partnerpagina), zodat deal en referral-tracking blijven gelden
   if(p.more_info) links.push(`<a class="link-btn" href="${cleanUrl(p.more_info)}" target="_blank" rel="noopener">Meer info ↗</a>`);
   return links;
